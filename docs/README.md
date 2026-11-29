@@ -35,6 +35,7 @@ A way to structure a Unity game so that:
    - [serialization.md](tooling/serialization.md)
    - [validation.md](tooling/validation.md)
    - [repo-hygiene.md](tooling/repo-hygiene.md)
+   - [agent-integration.md](tooling/agent-integration.md) — connect a coding agent to Unity (CLI / MCP)
 6. **Guides** — task-oriented walkthroughs:
    - [recipes.md](guides/recipes.md) — add content, add a mechanic, add a system, add a scope.
    - [anti-patterns.md](guides/anti-patterns.md) — what not to build.
@@ -58,3 +59,4 @@ A way to structure a Unity game so that:
 - The **recipes.md** page defines the exact steps for the common tasks; ask the agent to follow them.
 - The **anti-patterns.md** page lists the specific things to refuse to build.
 - When in doubt about placement, **assemblies-and-folders.md** answers "where does this file go."
+- To give the agent a live feedback loop with the Editor, see **agent-integration.md**.
