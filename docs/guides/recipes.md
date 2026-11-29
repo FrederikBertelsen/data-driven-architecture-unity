@@ -236,4 +236,4 @@ See [save.md](../systems/save.md#saveservice-and-registration).
 | Add persistence | one `ISaveable` implementation |
 | Add a screen | one view + one overlay scope |
 
-If any of these requires editing many existing files, stop and reconsider — the architecture is meant to keep each of these a local change.
+If any of these requires editing many existing files, stop and reconsider — the architecture is meant to keep each of these a local change. (This applies to **per-item** costs: adding a new content *type* or *system* is a one-time structural change — see the note under [Add a new content type](#recipe-add-a-new-content-type).)

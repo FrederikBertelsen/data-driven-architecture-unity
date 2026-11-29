@@ -83,7 +83,7 @@ Do not reimplement these. Every hand-rolled framework is a permanent maintenance
 
 ## 5. Seams over frameworks; the compiler enforces layers
 
-Architecture that relies on discipline decays. Architecture enforced by the compiler does not.
+Architecture that relies **only** on discipline decays. Where the compiler can enforce a rule, use it.
 
 - Every layer is an **assembly definition** (`.asmdef`) with a one-way reference direction.
 - `Game.Core` has **no reference to UnityEngine**, so simulation logic stays headless and testable.

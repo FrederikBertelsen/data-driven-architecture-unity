@@ -6,7 +6,7 @@ The specific things this architecture refuses to build, and why. If you (or an L
 
 | Do not build | Use instead | Why |
 |---|---|---|
-| A DI container | Manual wiring in composition roots | Invisible dependencies, runtime failures, unreadable flow |
+| A DI container | Manual wiring in composition roots *(a container may earn its keep at scale — see [principles §When to break these rules](../principles.md#when-to-break-these-rules))* | Invisible dependencies, runtime failures, unreadable flow |
 | An input router | Unity Input System + a thin claim stack | Loses rebinding, control schemes, the debugger |
 | A dialogue language | Ink (+ Unity Localization) | A custom DSL grows into a general scripting language |
 | A test runner | Unity Test Framework / NUnit | No discovery, no setup/teardown, no CI |

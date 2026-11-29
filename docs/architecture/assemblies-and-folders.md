@@ -1,6 +1,6 @@
 # Assemblies & Folders
 
-The assembly definitions are the architecture. They define the layers, and the compiler enforces the reference direction. If a rule matters, violating it must fail to compile.
+The assembly definitions are the architecture. They define the layers, and the compiler enforces the reference direction. Where a rule **can** be enforced by the compiler — the reference direction here — violating it must fail to compile; other rules are validation-backed.
 
 ## The assemblies
 

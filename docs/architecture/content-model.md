@@ -31,6 +31,7 @@ public sealed class AbilityDefinition : ScriptableObject, IDefinition
     [SerializeReference] public List<ICondition> Conditions = new();
     [SerializeReference] public List<IEffect> Effects = new();
     [SerializeReference] public ITargeting Targeting;
+    [SerializeReference] public ITrigger Trigger;
 }
 ```
 
@@ -121,10 +122,12 @@ Keep each primitive **small and single-purpose**. A "Fireball" is never a class;
 
 ### How the pieces run
 
-The ability system dispatches on the **trigger**: when the matching game event fires, it checks each `ICondition`, resolves the target via `ITargeting`, then applies each `IEffect` through the `IEffectContext`. A trigger is data that names which event activates the ability; the system has one dispatch path per trigger *kind*.
+The ability system dispatches on the **trigger**. When the game event matching an ability's trigger kind fires, the system checks each `ICondition`, resolves the target via `ITargeting`, then applies each `IEffect` through the `IEffectContext`.
 
 ```csharp
-// Simplified dispatch for one ability.
+public sealed class OnCastTrigger : ITrigger { }   // marker type = "when this ability is cast"
+
+// The system calls this from the dispatch path matching def.Trigger.
 void Fire(AbilityDefinition def, IEffectContext ctx)
 {
     foreach (var c in def.Conditions) if (!c.IsMet(ctx)) return;
@@ -133,11 +136,21 @@ void Fire(AbilityDefinition def, IEffectContext ctx)
 }
 ```
 
+A trigger is a marker type; the ability system has one dispatch path per trigger *kind* (`OnCast`, `OnHit`, `OnTurnStart`, …) and calls `Fire` from whichever path matches `def.Trigger`.
+
 `IModifier` applies to a stat block when a buff/debuff is added, and `IStatBlock` is the thing it mutates:
 
 ```csharp
-// example: a concrete IModifier acting on an IStatBlock
-new FlatStatModifier { StatId = "attack", Amount = 5 }.Apply(stats);
+[Serializable]
+public sealed class FlatStatModifier : IModifier
+{
+    public string StatId;
+    public int Amount;
+    public void Apply(IStatBlock stats) => stats.Add(StatId, Amount);
+}
+
+// usage
+new FlatStatModifier { StatId = "attack", Amount = 5 }.Apply(stats);   // stats : IStatBlock
 ```
 
 ## Core vs Data placement for primitives
