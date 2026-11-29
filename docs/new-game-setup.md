@@ -11,7 +11,6 @@ Each step lists **why** so you can adapt it.
 - Unity Hub with the **latest Unity 6 LTS** (or newer) installed.
 - Git and Git LFS installed.
 - .NET SDK installed (for the headless `Game.Core` tests).
-- Odin Inspector available (purchased or already owned).
 
 ---
 
@@ -34,7 +33,7 @@ Window → Package Manager → install:
 | **Newtonsoft Json** (`com.unity.nuget.newtonsoft-json`) | Unity registry | Saves and tooling serialization. |
 | **Test Framework** | Unity registry (usually built in) | Edit/play-mode tests. |
 | **Localization** (`com.unity.localization`) | Unity registry | All game text. |
-| **Odin Inspector** | Asset Store / already owned | Inspector UX and validators. |
+| **Tri-Inspector** | UPM git URL (`https://github.com/codewriter-packages/Tri-Inspector.git`) | Inspector attributes and validators. Free (MIT). |
 | **Ink Unity Integration** | UPM git URL (`https://github.com/inkle/ink-unity-integration.git#upm`) | Dialogue flow. |
 
 > Ink is used for *flow only*. Text and localization come from the Unity Localization package. See [systems/dialog.md](systems/dialog.md).
@@ -65,7 +64,7 @@ Assets/
     Runtime/             ← assembly: Game.Runtime
     Editor/              ← assembly: Game.Editor
     Content/             ← content assets (SOs, ink, data). No code.
-  ThirdParty/            ← Odin, Ink, etc.
+  ThirdParty/            ← Tri-Inspector, Ink, etc.
   Art/  Audio/  Scenes/  Settings/
   Tests/
     Core.Tests/          ← standalone NUnit .csproj (no Unity)
@@ -84,13 +83,13 @@ Right-click each code folder → **Create → Assembly Definition**. Name and co
 | Assembly | Folder | References | Must NOT reference |
 |---|---|---|---|
 | `Game.Core` | `Core/` | *(none — no Unity)* | UnityEngine, UnityEditor, Data, Runtime, Editor |
-| `Game.Data` | `Data/` | `Game.Core`, Odin attributes | Runtime, Editor |
+| `Game.Data` | `Data/` | `Game.Core`, Tri-Inspector attributes | Runtime, Editor |
 | `Game.Runtime` | `Runtime/` | `Game.Core`, `Game.Data` | Editor |
 | `Game.Editor` | `Editor/` | `Game.Core`, `Game.Data`, `Game.Runtime` | — |
 | `Game.Tests.EditMode` | `Tests/EditMode/` | all | — |
 | `Game.Tests.PlayMode` | `Tests/PlayMode/` | all | — |
 
-`Tests/Core.Tests/` is **not** an asmdef — it is a standalone `.csproj` (step 11). Also add third-party assemblies to the relevant references: Odin **attributes** to `Game.Data` (definitions use `[Required]`), Odin's editor assemblies to `Game.Editor`, and Ink to `Game.Runtime`.
+`Tests/Core.Tests/` is **not** an asmdef — it is a standalone `.csproj` (step 11). Also add third-party assemblies to the relevant references: Tri-Inspector **attributes** to `Game.Data` (definitions use `[Required]`), Tri-Inspector's editor assemblies to `Game.Editor`, and Ink to `Game.Runtime`.
 
 **Why:** the reference table is the architecture. `Game.Core` cannot see Unity, so simulation logic is portable and headless-testable. `Game.Runtime` cannot see `Game.Editor`, so editor code can never leak into a build. Both are enforced by the compiler.
 
@@ -286,7 +285,7 @@ Pick a genre-agnostic type (e.g. an **Ability**). For it:
 2. **An effect primitive** — `IEffect` and `IEffectContext` in `Core/Effects/`, plus one concrete effect (`DamageEffect` in `Core/` because it needs no Unity types).
 3. **A property drawer** in `Editor/Drawers/` so effects edit inline.
 4. **A runtime instance** in `Runtime/` (plain C#) that holds cooldown state.
-5. **An editor window** ("Ability Studio") listing all abilities — built on Odin's `OdinMenuEditorWindow` + `[TableList]`. See [tooling/editor-tooling.md](tooling/editor-tooling.md).
+5. **An editor window** ("Ability Studio") listing all abilities — a UI Toolkit `EditorWindow` with Tri-Inspector drawers. See [tooling/editor-tooling.md](tooling/editor-tooling.md).
 6. **A catalog list + registry** so the ability is discoverable by ID at runtime.
 
 Now adding an ability = authoring an asset. Adding a *kind* of effect = one class + its drawer. That is the whole architecture in miniature.
@@ -298,8 +297,8 @@ The exact steps are in [guides/recipes.md](guides/recipes.md).
 ## 10. Add validation
 
 1. `OnValidate` on definitions for cheap checks (missing ID, empty lists).
-2. Odin validators (`[Required]`, `[ValidateInput]`) for declarative rules.
-3. A **project-wide validator** (menu item or Odin Validator) that scans all content: duplicate IDs, missing references.
+2. Tri-Inspector validators (`[Required]`, `[ValidateInput]`) for declarative rules.
+3. A **project-wide validator** (menu item or the **Tri Project Validator**) that scans all content: duplicate IDs, missing references.
 4. A **build gate** implementing `IPreprocessBuildWithReport` that throws `BuildFailedException` when content is invalid.
 
 See [tooling/validation.md](tooling/validation.md).
@@ -318,7 +317,7 @@ Do not write a custom test runner.
 ## 12. Setup checklist
 
 - [ ] Unity 6 pinned; Force Text serialization on.
-- [ ] Packages installed (Input System, Addressables, Newtonsoft, Localization, Odin, Ink, Test Framework).
+- [ ] Packages installed (Input System, Addressables, Newtonsoft, Localization, Tri-Inspector, Ink, Test Framework).
 - [ ] Folder structure created; `Content/` separate from code.
 - [ ] Four code assemblies + test assemblies created with the correct reference directions.
 - [ ] `.gitignore` / `.gitattributes` / LFS in place; `.meta` files committed; headless test `.csproj` un-ignored.

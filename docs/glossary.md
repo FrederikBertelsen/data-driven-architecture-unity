@@ -125,7 +125,7 @@ An `IDisposable` returned by `Disable`. Refcounted: nested disables are counted,
 ## Tooling
 
 **Content studio**
-An editor window for browsing and editing all assets of one content type, built on `OdinMenuEditorWindow`.
+An editor window for browsing and editing all assets of one content type, built on a UI Toolkit `EditorWindow` plus Tri-Inspector attributes.
 
 **AssetPostprocessor**
 A Unity hook used to keep the catalog in sync with content folders automatically.

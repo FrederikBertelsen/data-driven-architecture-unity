@@ -18,7 +18,7 @@ private void OnValidate()
 
 Keep it fast — `OnValidate` runs on every edit.
 
-## Layer 2 — Declarative, via Odin
+## Layer 2 — Declarative, via Tri-Inspector
 
 No code per field:
 
@@ -29,11 +29,11 @@ public List<IEffect> Effects;
 private bool HasEffects() => Effects is { Count: > 0 };
 ```
 
-Odin validators render problems directly in the inspector and can offer fixes. If not using Odin, Tri-Inspector provides `[Required]` and project validation.
+Tri-Inspector renders problems directly in the inspector and can offer a **fix action**. The same attributes power the project-wide validator in Layer 3.
 
 ## Layer 3 — Project-wide scan
 
-A menu item (or Odin Validator) that walks all content and reports:
+A menu item (or the **Tri Project Validator**) that walks all content and reports:
 
 - **Duplicate IDs** within a content type.
 - **Missing references** (null where required).
@@ -49,7 +49,7 @@ private static void ValidateAll()
 }
 ```
 
-Run on demand, and automatically before a build.
+Run on demand, and automatically before a build. The Tri Project Validator also runs headless for CI and agents — `TriValidator.ValidateProjectAsJson()`, or `unity command tri validate_project` when the Unity Pipeline package is installed (see [agent-integration.md](agent-integration.md)).
 
 ## Layer 4 — Build gate
 

@@ -205,6 +205,8 @@ Expose your project's own tools so the agent uses them instead of guessing:
 [CliCommand("content.new", "Create a new definition asset (type, id)")]
 ```
 
+If you use **Tri-Inspector**, its **Tri Project Validator** already exposes `unity command tri validate_project` (plus `tri validate_scenes` and `tri validate_asset --global_id <id>`) when Unity Pipeline is installed — so content validation is available to the agent without writing a command.
+
 These map one-to-one onto the [recipes](../guides/recipes.md), so an agent can "add content" or "add a mechanic" by calling the same tooling you use.
 
 ---

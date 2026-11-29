@@ -210,8 +210,8 @@ See [save.md](../systems/save.md#saveservice-and-registration).
 
 ## Recipe: Add an editor window
 
-1. **Prefer attributes and Odin** over a custom window.
-2. If a window is genuinely needed, base it on `OdinMenuEditorWindow` (see [editor-tooling.md](../tooling/editor-tooling.md)).
+1. **Prefer attributes and Tri-Inspector** over a custom window.
+2. If a window is genuinely needed, build it as a UI Toolkit `EditorWindow` (see [editor-tooling.md](../tooling/editor-tooling.md)).
 3. Put it in `Game.Editor/Windows/`.
 4. Edit the **real assets inline**; do not copy.
 5. Add a `[MenuItem]` entry under `Game/Content/...`.
@@ -220,7 +220,7 @@ See [save.md](../systems/save.md#saveservice-and-registration).
 
 ## Recipe: Add a validation rule
 
-1. Cheap field checks → `OnValidate` or Odin `[ValidateInput]`.
+1. Cheap field checks → `OnValidate` or Tri-Inspector `[ValidateInput]`.
 2. Cross-asset checks (unique IDs) → the project-wide `ContentValidator`.
 3. Anything that must block a build → it is already covered, because the build gate runs the validator.
 

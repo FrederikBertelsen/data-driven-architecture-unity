@@ -78,7 +78,7 @@ Everything else uses an established tool:
 | Testing | Unity Test Framework / NUnit |
 | Localization | Unity Localization package |
 | Dialogue flow | Ink (or a similar established tool) |
-| Inspector UX | Odin Inspector |
+| Inspector UX | Tri-Inspector (free) |
 | Scene loading / assets | Addressables (or content directories) |
 
 Do not reimplement these. Every hand-rolled framework is a permanent maintenance cost that competes with making the game.

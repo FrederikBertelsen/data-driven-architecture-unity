@@ -10,7 +10,7 @@ The specific things this architecture refuses to build, and why. If you (or an L
 | An input router | Unity Input System + a thin claim stack | Loses rebinding, control schemes, the debugger |
 | A dialogue language | Ink (+ Unity Localization) | A custom DSL grows into a general scripting language |
 | A test runner | Unity Test Framework / NUnit | No discovery, no setup/teardown, no CI |
-| An SO inspector grid | Odin `[TableList]` / UI Toolkit | Loses custom drawers, churns allocations |
+| An SO inspector grid | Tri-Inspector `[TableList]` / UI Toolkit | Loses custom drawers, churns allocations |
 | A logging framework | `Debug.Log` + a tiny wrapper | A logger + config asset + config editor for `Debug.Log` |
 | A serialization library | Newtonsoft Json.NET | `JsonUtility` limits force multiple systems |
 | An event/stat library | a ~40-line typed `EventBus`, plain C# `event` | Reinventing a *library* with assets/codegen/editor surface |

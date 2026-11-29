@@ -2,62 +2,93 @@
 
 Authoring UX is the one area worth investing heavily in — it is what makes content creation fast. But compose it from existing tools; do not hand-draw inspectors.
 
-## Use Odin (or an equivalent), fully
+## Use Tri-Inspector, fully
 
-Odin Inspector (already commonly owned) provides most of what a content-heavy project needs:
+**Tri-Inspector** (free, MIT, Unity 6.0+) provides most of what a content-heavy project needs. It ships its **attributes in a runtime assembly** — so `[Required]` works directly on `Game.Data` definitions — and its drawers/validators in an editor assembly.
 
-| Need | Odin feature |
+| Need | Tri-Inspector feature |
 |---|---|
-| List/grid editing of many assets | `[TableList]` |
+| Required fields, validation | `[Required]`, `[ValidateInput]`, `[InfoBox]` |
+| List / grid editing | `[TableList]` |
 | Edit a referenced asset inline | `[InlineEditor]` |
-| Required fields, validation | `[Required]`, `[ValidateInput]` |
-| Buttons, groups, tabs | `[Button]`, `[FoldoutGroup]`, `[TabGroup]` |
-| A browsable asset window | `OdinMenuEditorWindow` |
-| Serialize dictionaries / polymorphism | Odin serializer |
-| Project-wide validation | Odin Validator |
+| Buttons, groups, tabs | `[Button]`, `[Group]`, `[DeclareTabGroup]`, `[DeclareFoldoutGroup]` |
+| Dropdowns and pickers | `[Dropdown]`, `[Scene]`, `[Layer]` |
+| Project-wide validation | **Tri Project Validator** (see [validation.md](validation.md)) |
 
-If you do not use Odin, use **Tri-Inspector** (free, open source, has a CLI validator) or **UI Toolkit**. Do not hand-write a table grid with `EditorGUILayout`.
+Install via git URL: `https://github.com/codewriter-packages/Tri-Inspector.git`. It pulls the Unity Localization package as a dependency — which this architecture already uses (a stub package exists if you don't). **2.0 is UI-Toolkit-based and currently preview; 1.x is the stable line.**
+
+If you prefer no attribute library at all, use Unity built-ins (`OnValidate`, `[Range]`, `[Header]`) plus the custom validator. Do **not** hand-write a table grid with `EditorGUILayout`.
 
 ## The "content studio" window
 
 One window per content domain (Abilities, NPCs, Items) that lets an author browse, search, create, and edit everything of that type in one place.
 
-Build it on `OdinMenuEditorWindow`:
+Tri-Inspector has no asset-tree window of its own, so build it with **UI Toolkit**: a search field and `ListView` on the left, an `InspectorElement` for the selected asset on the right.
 
 ```csharp
-public sealed class AbilityStudioWindow : OdinMenuEditorWindow
+public sealed class AbilityStudioWindow : EditorWindow
 {
     [MenuItem("Game/Content/Abilities")]
-    private static void Open() => GetWindow<AbilityStudioWindow>().Show();
+    private static void Open() => GetWindow<AbilityStudioWindow>("Abilities");
 
-    protected override OdinMenuTree BuildMenuTree()
+    private readonly List<AbilityDefinition> _all = new();
+    private ListView _list;
+    private VisualElement _inspector;
+
+    private void CreateGUI()
     {
-        var tree = new OdinMenuTree();
-        foreach (var ability in LoadAll<AbilityDefinition>())
-            tree.Add(ability.Id, ability);          // edit the real asset inline
-        return tree;
+        foreach (var a in LoadAll<AbilityDefinition>()) _all.Add(a);
+
+        var search = new ToolbarSearchField();
+        search.style.width = 260;
+        rootVisualElement.Add(search);
+
+        var split = new TwoPaneSplitView(0, 260, TwoPaneSplitViewOrientation.Horizontal);
+
+        _list = new ListView(_all, 20, () => new Label(), (e, i) => ((Label)e).text = _all[i].Id);
+        _list.selectionChanged += sel => Show(sel.FirstOrDefault() as AbilityDefinition);
+        split.Add(_list);
+
+        _inspector = new VisualElement { style = { flexGrow = 1 } };
+        split.Add(_inspector);
+
+        rootVisualElement.Add(split);
+
+        search.RegisterValueChangedCallback(_ => _list.itemsSource = Filter(search.value));
     }
+
+    private void Show(AbilityDefinition def)
+    {
+        _inspector.Clear();
+        if (def != null) _inspector.Add(new InspectorElement(def));   // the real asset, inline
+    }
+
+    private IEnumerable<AbilityDefinition> Filter(string q) =>
+        string.IsNullOrEmpty(q) ? _all : _all.Where(a => a.Id.Contains(q, StringComparison.OrdinalIgnoreCase));
 }
 ```
 
 Key properties:
-- Editing happens on the **real asset** (inline), not a copy.
-- Uses the asset's own inspector (`[TableList]`, drawers), so your custom drawers apply.
-- Search comes from the menu tree.
+- Editing happens on the **real asset** (via `InspectorElement`), not a copy.
+- The asset's own inspector is used, so **Tri-Inspector drawers apply** (2.0 is UI-Toolkit-based). On the 1.x/IMGUI line, use an `IMGUIContainer` with `Editor.CreateEditor(def).OnInspectorGUI()` instead.
+- Search filters the list.
 
 Shared types used here (`AbilityDefinition`, `IEffect`, `ContentCatalog`) are defined in [appendix/core-types.md](../appendix/core-types.md) and the architecture pages.
 
-Do **not** reimplement a table grid. If you want a table view, use `[TableList]` on a list, or a generic SO browser asset.
+Do **not** reimplement a table grid. If you want a table view, put `[TableList]` on a list, or use a generic SO browser asset.
 
 ## Property drawers for polymorphic data
 
-`[SerializeReference]` lists (effects, conditions) need a drawer so each element picks a concrete type and edits inline. Write one reusable drawer:
+`[SerializeReference]` lists (effects, conditions) need a type picker so each element chooses a concrete type and edits inline. Extend Tri-Inspector's model for this rather than writing a one-off:
 
 ```csharp
-[CustomPropertyDrawer(typeof(IEffect), true)]
-public sealed class EffectDrawer : PropertyDrawer
+[RegisterTriValueDrawer]
+public sealed class EffectDrawer : TriValueDrawer<IEffect>
 {
-    // draw a type dropdown + the concrete fields
+    public override VisualElement CreateElement(TriProperty property)
+    {
+        // type dropdown + the concrete fields, inline
+    }
 }
 ```
 
@@ -71,12 +102,12 @@ This is the single most valuable custom drawer in the project: it is what makes 
 
 ## Validation and the catalog
 
-- Validators surface problems in the inspector (see [validation.md](validation.md)).
+- Tri-Inspector validators surface problems in the inspector, and the **Tri Project Validator** scans the whole project (see [validation.md](validation.md)).
 - The `ContentCatalog` is kept up to date by an `AssetPostprocessor` (see [content-loading.md](../architecture/content-loading.md)) — authors never edit it.
 
 ## When to write a custom `[CustomEditor]`
 
-Only when a type needs UX that attributes and drawers cannot express — for example a special graph or a two-panel layout. Default to attributes and Odin. A custom editor is a maintenance cost; spend it deliberately.
+Only when a type needs UX that attributes and drawers cannot express — for example a special graph or a two-panel layout. Default to attributes and Tri-Inspector. A custom editor is a maintenance cost; spend it deliberately.
 
 ## Anti-patterns
 
@@ -89,4 +120,4 @@ Only when a type needs UX that attributes and drawers cannot express — for exa
 
 ## Further reading
 
-- The **editor UX survey** in [appendix/tooling-research.md §6](../appendix/tooling-research.md) compares Odin, Tri-Inspector, NaughtyAttributes, and SaintsField, and lists off-the-shelf SO browser/spreadsheet tools.
+- The **editor UX survey** in [appendix/tooling-research.md §6](../appendix/tooling-research.md) compares Tri-Inspector, Odin, NaughtyAttributes, and SaintsField, and lists off-the-shelf SO browser/spreadsheet tools.
