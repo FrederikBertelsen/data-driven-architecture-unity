@@ -87,10 +87,16 @@ Assets/
   Art/  Audio/  Scenes/  Settings/
 
   Tests/
-    Core.Tests/               standalone Core.Tests.csproj (not an asmdef)
     EditMode/                 Game.Tests.EditMode.asmdef
     PlayMode/                 Game.Tests.PlayMode.asmdef
+
+Tests/                        ← OUTSIDE Assets/ (Unity ignores it)
+  Core.Tests/                 standalone Core.Tests.csproj (not an asmdef)
 ```
+
+> **Test placement rule:** EditMode/PlayMode are **asmdefs → under `Assets/`**; the standalone
+> `Core.Tests` **.csproj → outside `Assets/`** (no asmdef, so Unity must not import its `.cs`). See
+> [tooling/unity-and-dotnet.md](../tooling/unity-and-dotnet.md).
 
 ## Conventions
 
@@ -99,6 +105,7 @@ Assets/
 - **`Runtime/` is feature-first** (`Battle/`, `Overworld/`, `Dialog/`) so folders mirror the scopes and features. **`Core/` is domain-first** (`Stats/`, `Effects/`).
 - **`Editor/` mirrors `Runtime/`** names where useful (`Editor/Windows/BattleWindow.cs`).
 - **`_Project/` prefix** keeps your code out of third-party import rules and validation.
+- **Language level:** code under `Assets/` is compiled by Unity (**C# 9**, netstandard2.1). Keep `Game.Core` C# 9-compatible — no file-scoped namespaces, `record struct`, collection expressions, or `global using`, and no BCL types missing from the profile. See [tooling/unity-and-dotnet.md](../tooling/unity-and-dotnet.md).
 
 ## Naming
 

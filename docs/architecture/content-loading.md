@@ -73,6 +73,11 @@ The builder scans the `Content/` folders, finds every definition, sorts it into 
 
 This is a documented Unity pattern; content directories explicitly recommend keeping a root asset in sync with a folder via `AssetPostprocessor`.
 
+> **Guard against import loops.** A postprocessor runs *during* import, so (a) filter hard — react only to
+> paths under your `Content/` root — and (b) avoid `AssetDatabase.SaveAssets()`/`Refresh()` inside the
+> callback; mark the catalog dirty (`EditorUtility.SetDirty`) and save on a deferred editor tick. Saving
+> during import can re-trigger the postprocessor in a loop.
+
 ## IDs
 
 - IDs are derived from the filename on asset creation (an editor tool fills the `Id` field).

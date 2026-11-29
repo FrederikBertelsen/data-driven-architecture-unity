@@ -56,18 +56,28 @@ The `!Tests/**/*.csproj` line matters: the `Tests/Core.Tests/Core.Tests.csproj` 
 *.fbx  filter=lfs diff=lfs merge=lfs -text
 ```
 
-Configure the merge driver (run once, per machine):
+Configure the merge driver (run once, per machine). Find the `UnityYAMLMerge` binary inside your Editor
+install — **the path differs by platform/version; don't assume `Contents/Tools/`:**
 
-```
+```sh
 git config --global merge.unityyamlmerge.name "Unity SmartMerge"
-git config --global merge.unityyamlmerge.driver "\"<path-to-Unity>/UnityYAMLMerge\" merge -p %O %B %A %A"
+# macOS:   /Applications/Unity/Hub/Editor/<version>/Unity.app/Contents/Helpers/UnityYAMLMerge
+# Windows: C:/Program Files/Unity/Hub/Editor/<version>/Editor/Data/Tools/UnityYAMLMerge.exe
+# Linux:   <editor>/Editor/Data/Tools/UnityYAMLMerge
+git config --global merge.unityyamlmerge.driver '"<path-to-Unity>/UnityYAMLMerge" merge -p %O %B %A %A'
 ```
 
-SmartMerge resolves most scene/prefab conflicts automatically. Where it cannot, the conflict is at least structured.
+Verify it runs (`"<path>" merge` prints usage). SmartMerge resolves most scene/prefab conflicts automatically. Where it cannot, the conflict is at least structured.
 
 ## Always commit `.meta` files
 
 `.meta` files hold the GUIDs that every reference depends on. Losing or regenerating one breaks every reference to that asset. Never add `*.meta` to `.gitignore`.
+
+> **C#-template hazard.** If the repo also contains .NET projects (a headless test project, a console
+> harness), a general C#/VS `.gitignore` will **silently drop Unity's `Packages/manifest.json` +
+> `packages-lock.json`** (its `**/[Pp]ackages/*` rule) and **every `.meta` file** (its `*.meta` rule) —
+> breaking all references. Un-ignore them explicitly and commit the manifest + lock. See
+> [unity-and-dotnet.md](unity-and-dotnet.md).
 
 ## Git LFS
 

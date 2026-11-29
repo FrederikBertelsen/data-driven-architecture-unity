@@ -45,9 +45,9 @@ unity command                    # list what the connected Editor exposes
 unity command <command-name>     # run one
 
 # Live C# REPL inside the running Editor (no recompile, no domain reload):
-unity command eval "return Application.version;"
-unity command eval "return UnityEditor.EditorApplication.isPlaying;"
-unity command eval_file path/to/script.cs
+unity command script eval --code "return Application.version;"
+unity command script eval --code "return UnityEditor.EditorApplication.isPlaying;"
+unity command script eval --file path/to/script.cs
 ```
 
 `eval` is compiled with Roslyn and runs on the Editor's main thread, so it reaches any engine or editor API. It is **token-gated** (security token) precisely because it is powerful.
@@ -213,7 +213,7 @@ These map one-to-one onto the [recipes](../guides/recipes.md), so an agent can "
 
 ## Which should you use?
 
-- **OpenCode / Claude Code / Codex** (can run shell commands) → **Unity CLI** (`unity command`, `unity command eval`). Fewer tokens, faster, self-describing.
+- **OpenCode / Claude Code / Codex** (can run shell commands) → **Unity CLI** (`unity command`, `unity command script eval`). Fewer tokens, faster, self-describing.
 - **An agent that cannot run shells, or a model that does not drive a CLI well** → **MCP server**.
 - **Unity 2021/2022** → a third-party MCP server (the CLI needs Unity 6.0+).
 

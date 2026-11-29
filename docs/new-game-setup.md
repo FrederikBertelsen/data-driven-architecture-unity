@@ -67,12 +67,19 @@ Assets/
   ThirdParty/            ← Tri-Inspector, Ink, etc.
   Art/  Audio/  Scenes/  Settings/
   Tests/
-    Core.Tests/          ← standalone NUnit .csproj (no Unity)
-    EditMode/            ← assembly: Game.Tests.EditMode
-    PlayMode/            ← assembly: Game.Tests.PlayMode
+    EditMode/            ← assembly: Game.Tests.EditMode   (must live under Assets/)
+    PlayMode/            ← assembly: Game.Tests.PlayMode   (must live under Assets/)
+
+Tests/                   ← OUTSIDE Assets/ (Unity ignores it — no asmdef, no import)
+  Core.Tests/            ← standalone NUnit .csproj (no Unity)
 ```
 
 Code lives in `Core/`, `Data/`, `Runtime/`, `Editor/`. Content lives in `Content/`. Never mix them.
+
+> **Why `Core.Tests` is outside `Assets/`:** asmdefs (EditMode/PlayMode) must live under `Assets/`, but a
+> *standalone* `.csproj` must not — without an asmdef, its test `.cs` files would land in Unity's default
+> assembly and fail to compile. So the headless project sits at the repo root and compiles the `Game.Core`
+> sources via a wildcard. See [tooling/unity-and-dotnet.md](tooling/unity-and-dotnet.md).
 
 ---
 
@@ -89,7 +96,9 @@ Right-click each code folder → **Create → Assembly Definition**. Name and co
 | `Game.Tests.EditMode` | `Tests/EditMode/` | all | — |
 | `Game.Tests.PlayMode` | `Tests/PlayMode/` | all | — |
 
-`Tests/Core.Tests/` is **not** an asmdef — it is a standalone `.csproj` (step 11). Also add third-party assemblies to the relevant references: Tri-Inspector **attributes** to `Game.Data` (definitions use `[Required]`), Tri-Inspector's editor assemblies to `Game.Editor`, and Ink to `Game.Runtime`.
+`Tests/Core.Tests/` is **not** an asmdef — it is a standalone `.csproj` at the **repo root, outside `Assets/`** (step 11). Also add third-party assemblies to the relevant references: Tri-Inspector **attributes** to `Game.Data` (definitions use `[Required]`), Tri-Inspector's editor assemblies to `Game.Editor`, and Ink to `Game.Runtime`.
+
+> **Notes that will bite otherwise:** (1) `Game.Core` is compiled by **Unity's** C# 9 compiler — keep it C# 9-compatible (no file-scoped namespaces, `record struct`, collection expressions, `global using`) and avoid BCL types missing from netstandard2.1 (`PriorityQueue<,>`, `System.Text.Json`). See [tooling/unity-and-dotnet.md](tooling/unity-and-dotnet.md). (2) Reference **precompiled** assemblies (e.g. `Newtonsoft.Json`) by name in an asmdef; if `Game.Core` needs one, it becomes a Core dependency.
 
 **Why:** the reference table is the architecture. `Game.Core` cannot see Unity, so simulation logic is portable and headless-testable. `Game.Runtime` cannot see `Game.Editor`, so editor code can never leak into a build. Both are enforced by the compiler.
 
@@ -101,7 +110,8 @@ See [architecture/assemblies-and-folders.md](architecture/assemblies-and-folders
 
 Create these at the repository root:
 
-**`.gitignore`** (Unity):
+**`.gitignore`** (Unity). If you start from a general C#/VS template, **un-ignore Unity's pieces** — a
+template's package rule silently drops the manifest and every `.meta`:
 ```
 [Ll]ibrary/
 [Tt]emp/
@@ -116,6 +126,10 @@ Create these at the repository root:
 *.sln
 # …but the hand-written headless test project must be committed:
 !Tests/**/*.csproj
+# A C# template would also ignore these — they MUST be tracked:
+!Packages/
+!Packages/**
+!**/*.meta
 ```
 
 **`.gitattributes`** (Unity YAML merge + LFS):

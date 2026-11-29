@@ -78,6 +78,16 @@ public sealed class SaveFile
 }
 ```
 
+> **Newtonsoft needs `TypeNameHandling` here.** Sections are stored as `object`, so on load Newtonsoft
+> would hand you a `JObject`, not your DTO — and `RestoreState((InventorySave)state)` would throw.
+> Configure the serializer with `TypeNameHandling.Auto` (writes `$type` only for `object`-typed values)
+> so each section round-trips to its concrete DTO:
+> ```csharp
+> var settings = new JsonSerializerSettings { Formatting = Formatting.Indented, TypeNameHandling = TypeNameHandling.Auto };
+> JsonConvert.SerializeObject(file, settings);
+> ```
+> Local single-player saves only — type-name handling is not safe for untrusted input.
+
 **Registration is explicit, at construction.** A service that lives in Root registers in `RootScope`:
 
 ```csharp

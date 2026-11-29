@@ -15,7 +15,9 @@ Authoring UX is the one area worth investing heavily in — it is what makes con
 | Dropdowns and pickers | `[Dropdown]`, `[Scene]`, `[Layer]` |
 | Project-wide validation | **Tri Project Validator** (see [validation.md](validation.md)) |
 
-Install via git URL: `https://github.com/codewriter-packages/Tri-Inspector.git`. It pulls the Unity Localization package as a dependency — which this architecture already uses (a stub package exists if you don't). **2.0 is UI-Toolkit-based and currently preview; 1.x is the stable line.**
+Install via UPM git URL, **pinned to a tag**: `https://github.com/codewriter-packages/Tri-Inspector.git#1.15.1`. It pulls the Unity Localization package as a dependency — which this architecture already uses (a stub package exists if you don't).
+
+> **Pin a version.** `1.x` is the stable **IMGUI** line; `2.0` is **UI-Toolkit-based and preview**. Pin a `1.x` tag unless you specifically want the 2.0 preview. Most of this page applies to both (attributes, validators, `[TableList]`); only the **content-studio window** and **custom drawers** differ, and the examples below say which line they target.
 
 If you prefer no attribute library at all, use Unity built-ins (`OnValidate`, `[Range]`, `[Header]`) plus the custom validator. Do **not** hand-write a table grid with `EditorGUILayout`.
 
@@ -23,7 +25,7 @@ If you prefer no attribute library at all, use Unity built-ins (`OnValidate`, `[
 
 One window per content domain (Abilities, NPCs, Items) that lets an author browse, search, create, and edit everything of that type in one place.
 
-Tri-Inspector has no asset-tree window of its own, so build it with **UI Toolkit**: a search field and `ListView` on the left, an `InspectorElement` for the selected asset on the right.
+Tri-Inspector has no asset-tree window of its own, so build it yourself: a search field and `ListView` on the left, the selected asset's inspector on the right. The example below targets the **2.0 / UI-Toolkit** line (`InspectorElement`); the **1.x / IMGUI** variant is shown after it.
 
 ```csharp
 public sealed class AbilityStudioWindow : EditorWindow
@@ -73,13 +75,23 @@ Key properties:
 - The asset's own inspector is used, so **Tri-Inspector drawers apply** (2.0 is UI-Toolkit-based). On the 1.x/IMGUI line, use an `IMGUIContainer` with `Editor.CreateEditor(def).OnInspectorGUI()` instead.
 - Search filters the list.
 
+> **On the 1.x / IMGUI line** (the default pin), the same window works **without UI Toolkit** — host the
+> asset's own inspector in an `IMGUIContainer`:
+> ```csharp
+> private IMGUIContainer _inspector;
+> private Editor _editor;   // = Editor.CreateEditor(selectedAsset); DestroyImmediate on reselect/OnDisable
+>
+> _inspector = new IMGUIContainer(() => { if (_editor != null) _editor.OnInspectorGUI(); });
+> ```
+> Editing still happens on the real asset, so Tri-Inspector's 1.x IMGUI drawers apply.
+
 Shared types used here (`AbilityDefinition`, `IEffect`, `ContentCatalog`) are defined in [appendix/core-types.md](../appendix/core-types.md) and the architecture pages.
 
 Do **not** reimplement a table grid. If you want a table view, put `[TableList]` on a list, or use a generic SO browser asset.
 
 ## Property drawers for polymorphic data
 
-`[SerializeReference]` lists (effects, conditions) need a type picker so each element chooses a concrete type and edits inline. Extend Tri-Inspector's model for this rather than writing a one-off:
+`[SerializeReference]` lists (effects, conditions) need a type picker so each element chooses a concrete type and edits inline. Extend Tri-Inspector's model for this rather than writing a one-off. The snippet below is the **2.0 / UI-Toolkit** API; on the **1.x / IMGUI** line, write an ordinary Unity `[CustomPropertyDrawer(typeof(IEffect), true)]` instead — the goal (a type dropdown + inline concrete fields) is the same.
 
 ```csharp
 [RegisterTriValueDrawer]
