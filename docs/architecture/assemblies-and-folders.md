@@ -86,7 +86,7 @@ Assets/
   ThirdParty/                 Tri-Inspector, Ink, ...
   Art/  Audio/  Scenes/  Settings/
 
-  Tests/
+  Tests/                      ← under Assets/ (EditMode/PlayMode asmdefs)
     EditMode/                 Game.Tests.EditMode.asmdef
     PlayMode/                 Game.Tests.PlayMode.asmdef
 

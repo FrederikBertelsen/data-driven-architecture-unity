@@ -34,6 +34,10 @@ Ignore Unity's generated folders:
 *.user
 # …but the hand-written headless test project IS committed:
 !Tests/**/*.csproj
+# A C# template would also ignore these — they MUST be tracked:
+!Packages/
+!Packages/**
+!**/*.meta
 ```
 
 The `!Tests/**/*.csproj` line matters: the `Tests/Core.Tests/Core.Tests.csproj` is hand-written (see [testing.md](testing.md)) and must be committed. A blanket `*.csproj` ignore would drop it.
