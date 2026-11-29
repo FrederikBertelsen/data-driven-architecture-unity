@@ -2,7 +2,7 @@
 
 A reference architecture for building Unity games where **content creation does not require writing code**.
 
-The goal is a project where designers add content as assets, engineers add capability as small, isolated classes, and the boundary between the two is enforced by the compiler — not by convention or discipline.
+The goal is a project where designers add content as assets, engineers add capability as small, isolated classes, and the **layer boundaries are enforced by the compiler** rather than by discipline.
 
 This repository is the documentation for that architecture. It is written for two audiences:
 

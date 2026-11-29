@@ -1,6 +1,8 @@
 # Appendix — Core Types
 
-The shared building-block types used across the docs. Every type referenced elsewhere is defined here or in the page that owns it. Use these as the canonical signatures.
+The canonical signatures of the shared building-block types. Other pages restate types inline for readability; **where they disagree, this file wins.**
+
+Use these as the reference when implementing any page.
 
 ## Composition
 
@@ -99,7 +101,11 @@ public sealed class SceneRoot : MonoBehaviour
             actor.Init(root, this);
     }
 
-    public void Track(IUpdatable u) => _ticks.Add(u);
+    public T Track<T>(T service) where T : class
+    {
+        if (service is IUpdatable u) _ticks.Add(u);
+        return service;
+    }
 
     public void Tick(float dt)
     {

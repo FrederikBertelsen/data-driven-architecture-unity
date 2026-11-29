@@ -70,6 +70,8 @@ public sealed class ItemDefinition : ScriptableObject, IDefinition
 
 7. **Add a runtime instance** if the type has state (e.g. `ItemInstance`), otherwise use the definition directly.
 
+> Adding a **content type** is a one-time structural change (like adding a system), not a per-item cost. Once the type exists, adding items of it is the zero-code path in "Add content".
+
 ---
 
 ## Recipe: Add a system / service

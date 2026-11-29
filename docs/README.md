@@ -8,8 +8,8 @@ A way to structure a Unity game so that:
 
 - **Adding content is authoring an asset**, never writing code.
 - **Adding a new mechanic is one small class**, never re-authoring existing content.
-- **The compiler enforces the boundaries** between layers, so the architecture cannot rot silently.
-- **The content model and authoring tools are the custom-built parts.** Everything commodity (input, serialization, testing, localization) uses Unity or a well-established package. Dependency wiring is done by hand — there is no DI container.
+- **The compiler enforces the *layer* boundaries** (the asmdef reference direction); other rules are backed by validation and tooling.
+- **The content model and authoring tools are the custom-built parts.** Everything commodity (input, serialization, testing, localization) uses Unity or a well-established package. Dependency wiring is done by hand by default — no DI container.
 
 ## Reading order
 
@@ -40,15 +40,15 @@ A way to structure a Unity game so that:
    - [anti-patterns.md](guides/anti-patterns.md) — what not to build.
 7. **[glossary.md](glossary.md)** — shared vocabulary.
 8. **Appendices:**
-   - [appendix/core-types.md](appendix/core-types.md) — the canonical signatures of every shared type.
-   - [appendix/tooling-research.md](appendix/tooling-research.md) — a background survey of the Unity content-tooling ecosystem, with sources. It contains its own recommendations (§2.5, §6, §9) that are the *survey's*, not this architecture's; where they differ, the main docs win.
+   - [appendix/core-types.md](appendix/core-types.md) — the canonical signatures of every shared type. Other pages restate types inline for readability; where they disagree, this file wins.
+   - [appendix/tooling-research.md](appendix/tooling-research.md) — a background survey of the Unity content-tooling ecosystem, with sources. Throughout, it states the *survey's* opinions and recommendations (naming, folder layout, tooling, source-of-truth, and more); these are not this architecture's rules. Where the survey and the main docs differ, the main docs win.
 
 ## The six principles (short form)
 
 1. **Content is an asset; a mechanic is a class.** The two growth paths are separate.
 2. **Definitions are immutable data; state lives on plain-C# instances.**
 3. **Compose small pieces; don't inherit a hierarchy.**
-4. **Use commodity tools for commodity problems.** Build only the content model, the authoring tools, and a few small bounded pieces (save layer, input claim stack, logging wrapper) — never a framework.
+4. **Use commodity tools for commodity problems.** Build only the content model, the authoring tools, and a few small bounded pieces (event bus, save layer, input claim stack, logging wrapper) — never a framework.
 5. **Seams over frameworks; the compiler enforces layers.**
 6. **Explicit over magic.** No reflection-based DI, no hidden lookups.
 

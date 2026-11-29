@@ -16,6 +16,8 @@ The specific things this architecture refuses to build, and why. If you (or an L
 | An event/stat library | a ~40-line typed `EventBus`, plain C# `event` | Reinventing a *library* with assets/codegen/editor surface |
 | A save framework | `ISaveable` + Newtonsoft | A package does not give you sections/versions/migrations |
 
+> **What this does *not* ban.** Stateless static **utilities** are fine — the `Log` wrapper, a pure math helper. The anti-pattern is a *stateful* global service (a static event bus, a static `GameManager` holding game state). The optional editor log console (see [logging.md](../systems/logging.md)) is dev tooling, not runtime infrastructure, so it is not the refused "config editor".
+
 ## Architectural mistakes
 
 ### One class per content item

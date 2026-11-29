@@ -89,7 +89,7 @@ Architecture that relies on discipline decays. Architecture enforced by the comp
 - `Game.Core` has **no reference to UnityEngine**, so simulation logic stays headless and testable.
 - `Game.Editor` is a **leaf** — runtime code *cannot* reference it, so editor-only code can never leak into a build.
 
-If a rule is important, make violating it a **compile error**.
+Where a rule **can** be enforced by the compiler (the layer boundaries above), make violating it a **compile error**. Where it cannot — for example "definitions are immutable" — back it with validation and tooling instead of relying on discipline.
 
 ## 6. Explicit over magic
 

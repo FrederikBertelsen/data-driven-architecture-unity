@@ -214,7 +214,11 @@ public sealed class SceneRoot : MonoBehaviour
             actor.Init(root, this);
     }
 
-    public void Track(IUpdatable u) => _ticks.Add(u);
+    public T Track<T>(T service) where T : class
+    {
+        if (service is IUpdatable u) _ticks.Add(u);
+        return service;
+    }
     public void Tick(float dt) { for (int i = 0; i < _ticks.Count; i++) _ticks[i].Update(dt); }
 }
 ```

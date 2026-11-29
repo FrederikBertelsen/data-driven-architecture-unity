@@ -14,9 +14,10 @@ Content falls into two weight classes, handled differently:
 A definition stays small. Anything large it needs is referenced by `AssetReference`, not held directly.
 
 ```csharp
-public sealed class NpcDefinition : ScriptableObject
+public sealed class NpcDefinition : ScriptableObject, IDefinition
 {
     public string Id;
+    string IDefinition.Id => Id;
 
     public AssetReferenceGameObject Prefab;   // heavy → Addressables
     public List<AbilityDefinition> Abilities;  // light → direct references

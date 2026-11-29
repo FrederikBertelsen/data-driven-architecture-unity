@@ -94,6 +94,9 @@ A signal raised by UI (e.g. `BuyClicked`) that a system decides how to handle. U
 **View model**
 A small plain-C# snapshot of the data a screen needs to render.
 
+**Presenter**
+A plain-C# class that connects a service to a view: it subscribes to the service's events, maps state to view models, and handles the view's intents. Keeps views free of game logic and services out of the inspector. See [systems/ui.md](systems/ui.md).
+
 ## Persistence
 
 **`ISaveable`**

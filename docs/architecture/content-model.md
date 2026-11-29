@@ -119,6 +119,27 @@ Most content-heavy games need a small set of these categories. Define them once 
 
 Keep each primitive **small and single-purpose**. A "Fireball" is never a class; it is a list.
 
+### How the pieces run
+
+The ability system dispatches on the **trigger**: when the matching game event fires, it checks each `ICondition`, resolves the target via `ITargeting`, then applies each `IEffect` through the `IEffectContext`. A trigger is data that names which event activates the ability; the system has one dispatch path per trigger *kind*.
+
+```csharp
+// Simplified dispatch for one ability.
+void Fire(AbilityDefinition def, IEffectContext ctx)
+{
+    foreach (var c in def.Conditions) if (!c.IsMet(ctx)) return;
+    var target = def.Targeting.Resolve(ctx);
+    foreach (var e in def.Effects) e.Apply(ctx);
+}
+```
+
+`IModifier` applies to a stat block when a buff/debuff is added, and `IStatBlock` is the thing it mutates:
+
+```csharp
+// example: a concrete IModifier acting on an IStatBlock
+new FlatStatModifier { StatId = "attack", Amount = 5 }.Apply(stats);
+```
+
 ## Core vs Data placement for primitives
 
 The rule is mechanical:

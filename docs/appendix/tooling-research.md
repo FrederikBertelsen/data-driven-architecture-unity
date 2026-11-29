@@ -10,7 +10,7 @@
 
 ---
 
-> **Reading note.** This appendix surveys the field and, in a few places (§2.5, §6, §9), makes recommendations. Those are the *survey's* recommendations, drawn from the sources — not this architecture's rules. Where they differ from the main docs, the main docs win. In particular, §2.5 proposes external spreadsheets as a source of truth; this architecture defaults to **SO-native** content (see [content-model.md](../architecture/content-model.md#source-of-truth)) and treats the table pipeline as an optional per-domain alternative.
+> **Reading note.** This appendix surveys the field and, throughout, records the *survey's* opinions and recommendations — naming and folder conventions (§1.2), a source-of-truth shape (§2.5), tooling preferences (§6), and a checklist (§9). None of these are this architecture's rules. Where the survey and the main docs differ, the main docs win. Two notable conflicts: §1.2's naming/folder advice differs from [assemblies-and-folders.md](../architecture/assemblies-and-folders.md), and §2.5's spreadsheet-first source of truth is optional — this architecture defaults to **SO-native** content (see [content-model.md](../architecture/content-model.md#source-of-truth)).
 
 ## TL;DR — the decisions that matter
 
