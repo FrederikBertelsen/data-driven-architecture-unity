@@ -1,0 +1,110 @@
+# Testing
+
+Use the Unity Test Framework (NUnit) for engine-touching tests, and a plain NUnit project for `Game.Core`. Do not write a custom runner.
+
+## Two test homes
+
+| Home | Runs | Use for |
+|---|---|---|
+| **`Tests/Core.Tests/`** (standalone NUnit `.csproj`, no Unity) | `dotnet test`, CI, milliseconds | Pure logic in `Game.Core` |
+| **`Tests/EditMode/`** (Unity Test Framework) | Unity, edit mode | Editor tooling, asset/data logic |
+| **`Tests/PlayMode/`** (Unity Test Framework) | Unity, play mode | Runtime integration, MonoBehaviours, coroutines |
+
+Because `Game.Core` has no Unity reference (see [assemblies-and-folders.md](../architecture/assemblies-and-folders.md)), its tests can run without opening Unity — fast enough for every save and for CI.
+
+## How the headless project consumes `Game.Core`
+
+`Game.Core` is an asmdef *inside* the Unity project. A standalone `.csproj` cannot reference that asmdef directly, so it **compiles the Core source files itself** via a wildcard. This is the mechanism that makes "no Unity" real:
+
+```xml
+<!-- Tests/Core.Tests/Core.Tests.csproj -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Compile the same source files the Game.Core asmdef compiles. -->
+    <Compile Include="../../Assets/_Project/Core/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="4.*" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.*" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
+  </ItemGroup>
+</Project>
+```
+
+Rules for this to keep working:
+- `Game.Core` must contain **only** engine-agnostic code — no `using UnityEngine`. If it references Unity, the wildcard project will not compile, which is a useful guardrail.
+- The wildcard path must match the `Game.Core` asmdef folder.
+- Run with `dotnet test Tests/Core.Tests`.
+
+> **`.gitignore` caveat:** the usual Unity `.gitignore` excludes `*.csproj`/`*.sln` because Unity regenerates them. This test project is **hand-written and must be committed.** Do not use a blanket `*.csproj` ignore; either ignore Unity's generated projects by name, or un-ignore this one:
+> ```
+> *.csproj
+> !Tests/**/*.csproj
+> ```
+> See [repo-hygiene.md](repo-hygiene.md).
+
+## `Game.Core.Tests`
+
+```csharp
+[TestFixture]
+public sealed class DamageTests
+{
+    [Test]
+    public void Damage_reduces_health()
+    {
+        var target = new TestTarget { Health = 100 };
+        new DamageEffect(30).Apply(new TestContext(target));
+        Assert.AreEqual(70, target.Health);
+    }
+}
+```
+
+Only references `Game.Core` types. `DamageEffect` lives in `Game.Core` because it needs no Unity types (see [content-model.md](../architecture/content-model.md#core-vs-data-placement-for-primitives)).
+
+## Unity Test Framework tests
+
+Use attributes, not manual registration:
+
+```csharp
+[Test]
+public void Catalog_resolves_by_id() { /* ... */ }
+
+[SetUp]    public void Setup()    { /* ... */ }
+[TearDown] public void Teardown() { /* ... */ }
+
+[TestCase(0)] [TestCase(1)] [TestCase(2)]
+public void Parameterized_example(int value) { /* ... */ }
+```
+
+- **Edit mode** for anything that does not need to play (importers, drawers, validators, catalog building).
+- **Play mode** for runtime behavior (scopes, ticking, input arbitration, save/load round-trips).
+
+## What to test
+
+- `Game.Core`: all rules, math, effects, conditions, resolvers. Most coverage lives here.
+- Definitions: validation rules (unique IDs, required refs).
+- Runtime: scope lifecycle, save/load round-trips, event subscribe/unsubscribe, input claim arbitration.
+
+## CI
+
+- Run `dotnet test Tests/Core.Tests` first — fast feedback, no Unity.
+- Run Unity edit-mode tests via the Unity Test Runner in batch mode.
+- Gate merges on both.
+
+A headless simulation or benchmark harness (for a simulation-heavy game) references `Game.Core` **by reference, never by copy**, so there is one source of truth.
+
+## Anti-patterns
+
+- **A homegrown test runner** — reimplements NUnit for no gain; no discovery, no setup/teardown, no CI.
+- **Manually maintained test lists** — add tests via attributes so they are discovered.
+- **Reflection to poke private fields in tests** — test through the public surface, or make the seam public.
+- **Testing only through Unity** — pure logic belongs in the fast project.
+- **Copying the engine into a second project** — reference the shared assembly instead.
+- **Blanket `*.csproj` gitignore** — the test project must be committed.

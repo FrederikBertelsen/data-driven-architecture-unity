@@ -1,0 +1,327 @@
+# New Game Setup Guide
+
+Follow this from top to bottom when starting a new project. By the end you will have a consistent project skeleton with enforced layers, a content pipeline, one working content type end-to-end, and validation.
+
+Each step lists **why** so you can adapt it.
+
+---
+
+## 0. Prerequisites
+
+- Unity Hub with the **latest Unity 6 LTS** (or newer) installed.
+- Git and Git LFS installed.
+- .NET SDK installed (for the headless `Game.Core` tests).
+- Odin Inspector available (purchased or already owned).
+
+---
+
+## 1. Create the Unity project
+
+1. Unity Hub → **New project** → **Universal 2D** (or **Universal 3D**) template.
+2. Use the latest Unity 6 version. Record the exact version; keep it pinned for the team.
+3. Project name: whatever the game is.
+
+---
+
+## 2. Install packages
+
+Window → Package Manager → install:
+
+| Package | Source | Why |
+|---|---|---|
+| **Input System** | Unity registry | All input. Set "Active Input Handling" to *Input System Package*. |
+| **Addressables** | Unity registry | Loading heavy assets on demand. |
+| **Newtonsoft Json** (`com.unity.nuget.newtonsoft-json`) | Unity registry | Saves and tooling serialization. |
+| **Test Framework** | Unity registry (usually built in) | Edit/play-mode tests. |
+| **Localization** (`com.unity.localization`) | Unity registry | All game text. |
+| **Odin Inspector** | Asset Store / already owned | Inspector UX and validators. |
+| **Ink Unity Integration** | UPM git URL (`https://github.com/inkle/ink-unity-integration.git#upm`) | Dialogue flow. |
+
+> Ink is used for *flow only*. Text and localization come from the Unity Localization package. See [systems/dialog.md](systems/dialog.md).
+
+---
+
+## 3. Project settings
+
+Edit → Project Settings:
+
+- **Editor → Asset Serialization:** `Force Text`. Makes scenes/prefabs/SOs diffable. Required for a team.
+- **Editor → Enter Play Mode Options:** leave defaults unless you have a reason.
+- **Player → Active Input Handling:** `Input System Package`.
+- **Version Control → Mode:** `Visible Meta Files`.
+- **Version Control → Asset Serialization:** `Force Text`.
+
+---
+
+## 4. Create the folder structure
+
+Create this layout under `Assets/`. The `_Project` prefix keeps your code separate from imported packages.
+
+```
+Assets/
+  _Project/
+    Core/                ← assembly: Game.Core   (no UnityEngine)
+    Data/                ← assembly: Game.Data
+    Runtime/             ← assembly: Game.Runtime
+    Editor/              ← assembly: Game.Editor
+    Content/             ← content assets (SOs, ink, data). No code.
+  ThirdParty/            ← Odin, Ink, etc.
+  Art/  Audio/  Scenes/  Settings/
+  Tests/
+    Core.Tests/          ← standalone NUnit .csproj (no Unity)
+    EditMode/            ← assembly: Game.Tests.EditMode
+    PlayMode/            ← assembly: Game.Tests.PlayMode
+```
+
+Code lives in `Core/`, `Data/`, `Runtime/`, `Editor/`. Content lives in `Content/`. Never mix them.
+
+---
+
+## 5. Create the assemblies (asmdefs)
+
+Right-click each code folder → **Create → Assembly Definition**. Name and configure them exactly as below. Clear **Auto Referenced** on all of them so references are explicit.
+
+| Assembly | Folder | References | Must NOT reference |
+|---|---|---|---|
+| `Game.Core` | `Core/` | *(none — no Unity)* | UnityEngine, UnityEditor, Data, Runtime, Editor |
+| `Game.Data` | `Data/` | `Game.Core` | Runtime, Editor |
+| `Game.Runtime` | `Runtime/` | `Game.Core`, `Game.Data` | Editor |
+| `Game.Editor` | `Editor/` | `Game.Core`, `Game.Data`, `Game.Runtime` | — |
+| `Game.Tests.EditMode` | `Tests/EditMode/` | all | — |
+| `Game.Tests.PlayMode` | `Tests/PlayMode/` | all | — |
+
+`Tests/Core.Tests/` is **not** an asmdef — it is a standalone `.csproj` (step 11). Also add third-party assemblies to the relevant references (Odin to `Game.Editor`; Ink to `Game.Runtime`).
+
+**Why:** the reference table is the architecture. `Game.Core` cannot see Unity, so simulation logic is portable and headless-testable. `Game.Runtime` cannot see `Game.Editor`, so editor code can never leak into a build. Both are enforced by the compiler.
+
+See [architecture/assemblies-and-folders.md](architecture/assemblies-and-folders.md).
+
+---
+
+## 6. Repo hygiene
+
+Create these at the repository root:
+
+**`.gitignore`** (Unity):
+```
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]serSettings/
+
+# Unity regenerates these; do not commit them…
+*.csproj
+*.sln
+# …but the hand-written headless test project must be committed:
+!Tests/**/*.csproj
+```
+
+**`.gitattributes`** (Unity YAML merge + LFS):
+```
+*.cs text diff=csharp
+*.unity   merge=unityyamlmerge
+*.prefab  merge=unityyamlmerge
+*.asset   merge=unityyamlmerge
+*.meta    merge=unityyamlmerge
+
+*.png  filter=lfs diff=lfs merge=lfs -text
+*.psd  filter=lfs diff=lfs merge=lfs -text
+*.wav  filter=lfs diff=lfs merge=lfs -text
+*.fbx  filter=lfs diff=lfs merge=lfs -text
+```
+
+Configure the `unityyamlmerge` driver (see [tooling/repo-hygiene.md](tooling/repo-hygiene.md)).
+
+Commit `.meta` files **always**. They hold the GUIDs every reference depends on.
+
+---
+
+## 7. Create the runtime skeleton
+
+Create these in `Runtime/`. Together they compile into a consistent bootstrap.
+
+**`Bootstrap/RootScope.cs`** — global services, created once:
+```csharp
+public sealed class RootScope
+{
+    public ContentCatalog Catalog { get; }
+    public EventBus Bus { get; }
+    public SaveService Save { get; }
+    public AudioService Audio { get; }
+    public InputService Input { get; }
+    public LocalizationService Loc { get; }
+    public DialogService Dialog { get; }
+
+    public RootScope(ContentCatalog catalog)
+    {
+        Catalog = catalog;
+        Bus = new EventBus();
+        Save = new SaveService();
+        Audio = new AudioService();
+        Input = new InputService(Bus);
+        Loc = new LocalizationService();
+        Dialog = new DialogService(Bus, Loc);
+    }
+}
+```
+
+**`Bootstrap/IScope.cs`** and **`Bootstrap/IUpdatable.cs`**:
+```csharp
+public interface IScope { void Enter(); void Exit(); void Tick(float dt); }
+public interface IUpdatable { void Update(float dt); }
+```
+
+**`Bootstrap/GameClock.cs`** — the single pause owner:
+```csharp
+public sealed class GameClock
+{
+    public bool Paused { get; private set; }
+    public void Pause()  { Paused = true;  Time.timeScale = 0f; }
+    public void Resume() { Paused = false; Time.timeScale = 1f; }
+}
+```
+
+**`Bootstrap/ScopeStack.cs`** — active scopes + ticking:
+```csharp
+public sealed class ScopeStack
+{
+    private readonly GameClock _clock;
+    private readonly List<IScope> _active = new();
+
+    public ScopeStack(GameClock clock) => _clock = clock;
+
+    public void Push(IScope s) { s.Enter(); _active.Add(s); }
+    public void Pop(IScope s)  { _active.Remove(s); s.Exit(); }
+
+    public void Tick(float dt)
+    {
+        if (_clock.Paused) return;
+        for (int i = 0; i < _active.Count; i++) _active[i].Tick(dt);
+    }
+}
+```
+
+**`Bootstrap/SceneRoot.cs`** and **`Bootstrap/SceneActor.cs`** — per-scene injection:
+```csharp
+public sealed class SceneRoot : MonoBehaviour
+{
+    private readonly List<IUpdatable> _ticks = new();
+
+    public void Initialize(RootScope root)
+    {
+        foreach (var actor in FindObjectsByType<SceneActor>(FindObjectsSortMode.None))
+            actor.Init(root, this);
+    }
+
+    public void Track(IUpdatable u) => _ticks.Add(u);
+    public void Tick(float dt) { for (int i = 0; i < _ticks.Count; i++) _ticks[i].Update(dt); }
+}
+
+public abstract class SceneActor : MonoBehaviour
+{
+    public void Init(RootScope root, SceneRoot scene) => OnActorInitialized(root, scene);
+    protected virtual void OnActorInitialized(RootScope root, SceneRoot scene) { }
+}
+```
+
+**`Bootstrap/GameBootstrap.cs`** — the one entry-point MonoBehaviour, placed in the bootstrap scene:
+```csharp
+public sealed class GameBootstrap : MonoBehaviour
+{
+    [SerializeField] private ContentCatalog _catalog;
+
+    public RootScope Root { get; private set; }
+    public GameClock Clock { get; private set; }
+    public ScopeStack Stack { get; private set; }
+
+    private void Awake()
+    {
+        Root = new RootScope(_catalog);
+        Clock = new GameClock();
+        Stack = new ScopeStack(Clock);
+        Stack.Push(new MainMenuScope(Root));
+    }
+
+    private void Update() => Stack.Tick(Time.deltaTime);
+}
+```
+
+The full type set is collected in [appendix/core-types.md](appendix/core-types.md). The design rationale is in [architecture/runtime-composition.md](architecture/runtime-composition.md).
+
+---
+
+## 8. Create the content pipeline
+
+1. Create `Data/Registries/ContentCatalog.cs` — a ScriptableObject holding lists of definitions (one list per content type), plus a `DefinitionRegistry<T>` per type. See [architecture/content-loading.md](architecture/content-loading.md).
+2. Create the `ContentCatalog` **asset** in `Content/` and assign it to `GameBootstrap`'s `_catalog` field in the bootstrap scene.
+3. Create `Editor/ContentSync.cs` — an `AssetPostprocessor` that rebuilds the catalog whenever a definition asset is added, moved, or deleted. This removes all manual reference maintenance.
+4. Create the `Content/` subfolders for each content type (e.g. `Content/Abilities/`).
+
+---
+
+## 9. Build one content type end-to-end
+
+Do not build the whole game's content model up front. Build **one** content type all the way through, then repeat the recipe. This proves the pattern.
+
+Pick a genre-agnostic type (e.g. an **Ability**). For it:
+
+1. **A definition SO** in `Data/Definitions/`:
+   ```csharp
+   [CreateAssetMenu(menuName = "Game/Ability")]
+   public sealed class AbilityDefinition : ScriptableObject
+   {
+       [Required] public string Id;
+       public float Cooldown = 1f;
+       [SerializeReference] public List<IEffect> Effects = new();
+   }
+   ```
+2. **An effect primitive** — `IEffect` and `IEffectContext` in `Core/Effects/`, plus one concrete effect (`DamageEffect` in `Core/` because it needs no Unity types).
+3. **A property drawer** in `Editor/Drawers/` so effects edit inline.
+4. **A runtime instance** in `Runtime/` (plain C#) that holds cooldown state.
+5. **An editor window** ("Ability Studio") listing all abilities — built on Odin's `OdinMenuEditorWindow` + `[TableList]`. See [tooling/editor-tooling.md](tooling/editor-tooling.md).
+6. **A catalog list + registry** so the ability is discoverable by ID at runtime.
+
+Now adding an ability = authoring an asset. Adding a *kind* of effect = one class + its drawer. That is the whole architecture in miniature.
+
+The exact steps are in [guides/recipes.md](guides/recipes.md).
+
+---
+
+## 10. Add validation
+
+1. `OnValidate` on definitions for cheap checks (missing ID, empty lists).
+2. Odin validators (`[Required]`, `[ValidateInput]`) for declarative rules.
+3. A **project-wide validator** (menu item or Odin Validator) that scans all content: duplicate IDs, missing references.
+4. A **build gate** implementing `IPreprocessBuildWithReport` that throws `BuildFailedException` when content is invalid.
+
+See [tooling/validation.md](tooling/validation.md).
+
+---
+
+## 11. Add testing
+
+1. Create `Tests/Core.Tests/Core.Tests.csproj` — a standalone NUnit project that compiles the `Game.Core` sources via a wildcard and runs **without Unity**. See [tooling/testing.md](tooling/testing.md) for the exact `.csproj` and the `.gitignore` caveat.
+2. Add Unity Test Framework tests in `Tests/EditMode/` and `Tests/PlayMode/` for anything touching the engine.
+
+Do not write a custom test runner.
+
+---
+
+## 12. Setup checklist
+
+- [ ] Unity 6 pinned; Force Text serialization on.
+- [ ] Packages installed (Input System, Addressables, Newtonsoft, Localization, Odin, Ink, Test Framework).
+- [ ] Folder structure created; `Content/` separate from code.
+- [ ] Four code assemblies + test assemblies created with the correct reference directions.
+- [ ] `.gitignore` / `.gitattributes` / LFS in place; `.meta` files committed; headless test `.csproj` un-ignored.
+- [ ] `RootScope`, `GameClock`, `ScopeStack`, `IScope`, `IUpdatable`, `SceneRoot`, `SceneActor`, `GameBootstrap` exist and the bootstrap scene runs.
+- [ ] `ContentCatalog` + `ContentSync` `AssetPostprocessor` exist; the catalog asset is assigned to `GameBootstrap`.
+- [ ] One content type works end-to-end (definition → effect → drawer → instance → studio window → catalog).
+- [ ] Validation layers + build gate in place.
+- [ ] Headless `Game.Core` test project + Unity test assemblies in place.
+- [ ] `CONTEXT.md` (glossary) and the ADR folder created.
+
+Once the checklist is green, the architecture is in place. Everything after that is content and mechanics — not infrastructure.

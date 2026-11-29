@@ -1,0 +1,145 @@
+# Glossary
+
+Shared vocabulary. Keep this file current — consistent names prevent drift and help collaborators (human and LLM) understand the codebase quickly.
+
+The full signatures of these types are in [appendix/core-types.md](appendix/core-types.md).
+
+## Content
+
+**Definition**
+A `ScriptableObject` describing *what something is* (an ability, item, NPC). Shared, immutable at runtime. Lives in `Game.Data/Definitions/`.
+
+**Instance**
+A plain C# object holding *what is happening now* (cooldown, charges, current values) for one owner. Created from a definition. State lives here, never on the definition.
+
+**Content item**
+One authored asset of a definition type (e.g. the `fireball` ability). Adding one requires no code.
+
+**Mechanic / capability**
+A *kind* of behavior (a new effect type, condition, or rule). Adding one is one small class.
+
+**Primitive**
+A small composable piece (an `IEffect`, `ICondition`, `ITargeting`, `ITrigger`, `IModifier`). Definitions are built by combining primitives.
+
+**`IEffect`**
+The extension point for effects: `void Apply(IEffectContext ctx)`. One small class per *kind* of effect.
+
+**`IEffectContext`**
+The surface an effect acts through (`DealDamage`, `ApplyStatus`, `Push`, `Target`). Keeps effects decoupled from concrete game state.
+
+**`ITarget`**
+A marker interface for anything an effect can act on. Concrete targets implement it.
+
+**Stable ID**
+A unique, human-readable string identifying a content item (`fireball`, `goblin_chief`). Used instead of GUIDs or paths. Locked once content references it.
+
+**Catalog / `ContentCatalog`**
+A `ScriptableObject` holding references to all definitions, grouped by type. Maintained automatically by an `AssetPostprocessor`.
+
+**Registry / `DefinitionRegistry<T>`**
+A lookup wrapper over the catalog that resolves definitions by stable ID.
+
+**Source of truth**
+Where authored content lives: the SO asset (default) or an external table that bakes into SOs (optional, per domain).
+
+## Composition & runtime
+
+**`RootScope`**
+The object owning global, whole-session services (event bus, save, input, audio, localization, dialog). Created once.
+
+**Scope / `IScope`**
+A class owning services and scenes for one game mode, with a defined lifetime (`Enter` / `Exit` / `Tick`).
+
+**Overlay**
+A scope that stacks on top of the active mode (dialogue, pause, inventory) rather than replacing it.
+
+**`ScopeStack`**
+Holds the active scopes and drives ticking. Reads `GameClock.Paused` and skips ticking when paused.
+
+**`GameClock`**
+The **single owner of the pause flag**. `Pause()` sets the flag and `Time.timeScale`. Nothing else has a pause boolean.
+
+**`GameBootstrap`**
+The single MonoBehaviour entry point in the bootstrap scene. Creates `RootScope`, `GameClock`, and `ScopeStack`, and calls `Tick`.
+
+**Composition root**
+Where services are wired by hand (`new`). The explicit replacement for a DI container.
+
+**`SceneRoot`**
+A per-scene MonoBehaviour that receives `RootScope` from the scope that loaded the scene, then injects every `SceneActor` in the scene. Also ticks scene-level `IUpdatable`s.
+
+**`SceneActor`**
+A base MonoBehaviour for scene objects. Receives dependencies once via `Init(root, scene)` and overrides `OnActorInitialized`.
+
+**`IUpdatable`**
+The interface for non-MonoBehaviour services (and pause-gated actors) that need a per-frame tick. Registered at construction via `Track()`; ticked by the owning scope or `SceneRoot`.
+
+**`Track()`**
+The scope/`SceneRoot` helper that registers a service for ticking at the moment it is constructed, so registration cannot be forgotten.
+
+## Communication
+
+**Local event**
+A C# `event` on a service for things it owns. The default communication channel.
+
+**Event bus / `EventBus`**
+An injected (never static) object that routes typed struct events between decoupled systems. Used only for cross-cutting signals.
+
+**Event struct**
+A small `readonly struct` published on the bus (`EnemyKilled`, `ItemPickedUp`).
+
+**Intent**
+A signal raised by UI (e.g. `BuyClicked`) that a system decides how to handle. UI raises intents; it does not execute logic.
+
+**View model**
+A small plain-C# snapshot of the data a screen needs to render.
+
+## Persistence
+
+**`ISaveable`**
+Implemented by services with persistent state. Exposes a stable `SaveKey`, a `LoadPriority`, and `CaptureState`/`RestoreState`.
+
+**`SaveService`**
+Collects one section per registered `ISaveable`, serializes with Newtonsoft, writes atomically, and migrates on load. Services call `Register` when created and `Unregister` when destroyed.
+
+**Save key**
+A stable string identifying a save section (`"inventory"`). Never the type name.
+
+## Input
+
+**Claim stack**
+The per-action stack in `InputService` that arbitrates which system receives an input right now.
+
+**`InputEvent`**
+The struct delivered to an input handler: `Pressed`, `Value`, `Position`.
+
+**`ClaimHandle`**
+An `IDisposable` returned by `Claim`/`ClaimOverride`. Disposing it releases exactly that claim.
+
+**`DisableHandle`**
+An `IDisposable` returned by `Disable`. Refcounted: nested disables are counted, so releasing one does not re-enable while another is active.
+
+## Tooling
+
+**Content studio**
+An editor window for browsing and editing all assets of one content type, built on `OdinMenuEditorWindow`.
+
+**AssetPostprocessor**
+A Unity hook used to keep the catalog in sync with content folders automatically.
+
+**Build gate**
+An `IPreprocessBuildWithReport` that fails the build when content validation fails.
+
+**ADR**
+Architecture Decision Record — a short file recording a significant decision and why.
+
+**CONTEXT.md**
+A glossary of the project's domain vocabulary. (This doc set uses `glossary.md` for that role.)
+
+## Acronyms
+
+- **SO** — `ScriptableObject`.
+- **asmdef** — Assembly Definition file; defines a compiled assembly and its references.
+- **UPM** — Unity Package Manager.
+- **LCA** — lowest common ancestor; the scope rule for where a service lives.
+- **DI** — dependency injection.

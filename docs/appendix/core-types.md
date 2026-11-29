@@ -1,0 +1,244 @@
+# Appendix — Core Types
+
+The shared building-block types used across the docs. Every type referenced elsewhere is defined here or in the page that owns it. Use these as the canonical signatures.
+
+## Composition
+
+### `IScope`
+```csharp
+public interface IScope
+{
+    void Enter();
+    void Exit();
+    void Tick(float dt);
+}
+```
+
+### `IUpdatable`
+```csharp
+public interface IUpdatable { void Update(float dt); }
+```
+
+### `GameClock` — the single pause owner
+```csharp
+public sealed class GameClock
+{
+    public bool Paused { get; private set; }
+
+    public void Pause()  { Paused = true;  Time.timeScale = 0f; }
+    public void Resume() { Paused = false; Time.timeScale = 1f; }
+}
+```
+
+### `RootScope` — global services
+```csharp
+public sealed class RootScope
+{
+    public ContentCatalog Catalog { get; }
+    public EventBus Bus { get; }
+    public SaveService Save { get; }
+    public AudioService Audio { get; }
+    public InputService Input { get; }
+    public LocalizationService Loc { get; }
+    public DialogService Dialog { get; }
+
+    public RootScope(ContentCatalog catalog)
+    {
+        Catalog = catalog;
+        Bus = new EventBus();
+        Save = new SaveService();
+        Audio = new AudioService();
+        Input = new InputService(Bus);
+        Loc = new LocalizationService();
+        Dialog = new DialogService(Bus, Loc);
+    }
+}
+```
+
+### `ScopeStack` — active scopes + ticking
+```csharp
+public sealed class ScopeStack
+{
+    private readonly GameClock _clock;
+    private readonly List<IScope> _active = new();
+
+    public ScopeStack(GameClock clock) => _clock = clock;
+
+    public void Push(IScope s) { s.Enter(); _active.Add(s); }
+    public void Pop(IScope s)  { _active.Remove(s); s.Exit(); }
+
+    public void Tick(float dt)
+    {
+        if (_clock.Paused) return;            // pause is checked in exactly one place
+        for (int i = 0; i < _active.Count; i++) _active[i].Tick(dt);
+    }
+}
+```
+
+### `SceneRoot` — per-scene composition root
+```csharp
+public sealed class SceneRoot : MonoBehaviour
+{
+    private RootScope _root;
+    private readonly List<IUpdatable> _ticks = new();
+
+    // Called by the scope that loaded this scene, after the load completes.
+    public void Initialize(RootScope root)
+    {
+        _root = root;
+        foreach (var actor in FindObjectsByType<SceneActor>(FindObjectsSortMode.None))
+            actor.Init(root, this);
+    }
+
+    public void Track(IUpdatable u) => _ticks.Add(u);
+
+    public void Tick(float dt)
+    {
+        for (int i = 0; i < _ticks.Count; i++) _ticks[i].Update(dt);
+    }
+}
+```
+
+### `SceneActor` — base for scene objects
+```csharp
+public abstract class SceneActor : MonoBehaviour
+{
+    public void Init(RootScope root, SceneRoot scene) => OnActorInitialized(root, scene);
+    protected virtual void OnActorInitialized(RootScope root, SceneRoot scene) { }
+}
+```
+
+### `GameBootstrap` — the one entry point
+```csharp
+public sealed class GameBootstrap : MonoBehaviour
+{
+    [SerializeField] private ContentCatalog _catalog;
+
+    public RootScope Root { get; private set; }
+    public GameClock Clock { get; private set; }
+    public ScopeStack Stack { get; private set; }
+
+    private void Awake()
+    {
+        Root = new RootScope(_catalog);
+        Clock = new GameClock();
+        Stack = new ScopeStack(Clock);
+    }
+
+    private void Update() => Stack.Tick(Time.deltaTime);
+}
+```
+
+## Effects
+
+### `ITarget`
+```csharp
+public interface ITarget { }   // marker; concrete targets implement it
+```
+
+### `IEffectContext` — what an effect can do
+```csharp
+public interface IEffectContext
+{
+    ITarget Target { get; }
+    void DealDamage(int amount);
+    void ApplyStatus(string statusId, int duration);
+    void Push(ITarget target, int distance);
+}
+```
+
+### `IEffect` — the extension point
+```csharp
+public interface IEffect { void Apply(IEffectContext ctx); }
+```
+
+## Persistence
+
+### `ISaveable`
+```csharp
+public interface ISaveable
+{
+    string SaveKey { get; }
+    int LoadPriority { get; }
+    object CaptureState();
+    void RestoreState(object state);
+}
+```
+
+### `SaveService`
+```csharp
+public sealed class SaveService
+{
+    private readonly List<ISaveable> _saveables = new();
+
+    public void Register(ISaveable s)   => _saveables.Add(s);
+    public void Unregister(ISaveable s) => _saveables.Remove(s);
+
+    public void Save(string path) { /* collect, serialize, atomic write */ }
+    public void Load(string path) { /* read, migrate, restore by LoadPriority */ }
+}
+```
+
+## Events
+
+### `EventBus`
+```csharp
+public sealed class EventBus
+{
+    private readonly Dictionary<Type, List<Delegate>> _subs = new();
+
+    public void Subscribe<T>(Action<T> handler)   { /* add */ }
+    public void Unsubscribe<T>(Action<T> handler) { /* remove */ }
+    public void Publish<T>(T evt)                 { /* invoke all, snapshot */ }
+}
+```
+
+## Input
+
+### `InputEvent`
+```csharp
+public readonly struct InputEvent
+{
+    public readonly bool Pressed;
+    public readonly float Value;
+    public readonly Vector2 Position;
+
+    public InputEvent(bool pressed, float value = 0f, Vector2 position = default)
+    {
+        Pressed = pressed;
+        Value = value;
+        Position = position;
+    }
+}
+```
+
+### `ClaimHandle`
+```csharp
+public sealed class ClaimHandle : IDisposable
+{
+    private readonly Action _release;
+    internal ClaimHandle(Action release) => _release = release;
+    public void Dispose() => _release();
+}
+```
+
+### `InputService`
+```csharp
+public sealed class InputService
+{
+    public ClaimHandle Claim(InputAction action, Action<InputEvent> handler, object owner, int priority = 0);
+    public ClaimHandle ClaimOverride(InputAction action, Action<InputEvent> handler, object owner, int priority = 0);
+    public DisableHandle Disable(InputAction action, object owner);
+    public void ClearClaims();
+}
+```
+
+### `DisableHandle`
+```csharp
+public sealed class DisableHandle : IDisposable
+{
+    private readonly Action _release;
+    internal DisableHandle(Action release) => _release = release;
+    public void Dispose() => _release();
+}
+```

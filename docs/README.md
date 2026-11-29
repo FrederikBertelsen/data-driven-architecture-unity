@@ -1,0 +1,60 @@
+# Documentation Index
+
+This is the reference guide for the data-driven Unity architecture. Each page defines the types it uses and links to the pages it depends on; the shared building-block types are collected in [appendix/core-types.md](appendix/core-types.md) so any page can be read with that one reference open.
+
+## What this architecture is
+
+A way to structure a Unity game so that:
+
+- **Adding content is authoring an asset**, never writing code.
+- **Adding a new mechanic is one small class**, never re-authoring existing content.
+- **The compiler enforces the boundaries** between layers, so the architecture cannot rot silently.
+- **The content model and authoring tools are the custom-built parts.** Everything commodity (input, serialization, testing, localization) uses Unity or a well-established package. Dependency wiring is done by hand — there is no DI container.
+
+## Reading order
+
+1. **[principles.md](principles.md)** — the mental model everything else derives from. Read first.
+2. **[new-game-setup.md](new-game-setup.md)** — step-by-step setup for a fresh project.
+3. **Architecture** — the structural decisions:
+   - [assemblies-and-folders.md](architecture/assemblies-and-folders.md)
+   - [content-model.md](architecture/content-model.md)
+   - [runtime-composition.md](architecture/runtime-composition.md)
+   - [events.md](architecture/events.md)
+   - [content-loading.md](architecture/content-loading.md)
+4. **Systems** — how each gameplay-facing system is built:
+   - [dialog.md](systems/dialog.md)
+   - [input.md](systems/input.md)
+   - [save.md](systems/save.md)
+   - [ui.md](systems/ui.md)
+   - [audio.md](systems/audio.md)
+   - [time-and-scenes.md](systems/time-and-scenes.md)
+   - [logging.md](systems/logging.md)
+5. **Tooling** — how to build and maintain the project:
+   - [editor-tooling.md](tooling/editor-tooling.md)
+   - [testing.md](tooling/testing.md)
+   - [serialization.md](tooling/serialization.md)
+   - [validation.md](tooling/validation.md)
+   - [repo-hygiene.md](tooling/repo-hygiene.md)
+6. **Guides** — task-oriented walkthroughs:
+   - [recipes.md](guides/recipes.md) — add content, add a mechanic, add a system, add a scope.
+   - [anti-patterns.md](guides/anti-patterns.md) — what not to build.
+7. **[glossary.md](glossary.md)** — shared vocabulary.
+8. **Appendices:**
+   - [appendix/core-types.md](appendix/core-types.md) — the canonical signatures of every shared type.
+   - [appendix/tooling-research.md](appendix/tooling-research.md) — a background survey of the Unity content-tooling ecosystem, with sources. It contains its own recommendations (§2.5, §6, §9) that are the *survey's*, not this architecture's; where they differ, the main docs win.
+
+## The six principles (short form)
+
+1. **Content is an asset; a mechanic is a class.** The two growth paths are separate.
+2. **Definitions are immutable data; state lives on plain-C# instances.**
+3. **Compose small pieces; don't inherit a hierarchy.**
+4. **Use commodity tools for commodity problems.** Build only the content model, the authoring tools, and a few small bounded pieces (save layer, input claim stack, logging wrapper) — never a framework.
+5. **Seams over frameworks; the compiler enforces layers.**
+6. **Explicit over magic.** No reflection-based DI, no hidden lookups.
+
+## How to use this with an LLM
+
+- Point the agent at **principles.md** and the relevant topic page before asking for code.
+- The **recipes.md** page defines the exact steps for the common tasks; ask the agent to follow them.
+- The **anti-patterns.md** page lists the specific things to refuse to build.
+- When in doubt about placement, **assemblies-and-folders.md** answers "where does this file go."
