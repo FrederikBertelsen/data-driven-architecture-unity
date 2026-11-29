@@ -4,6 +4,8 @@ The canonical signatures of the shared building-block types. Other pages restate
 
 Use these as the reference when implementing any page.
 
+> **Notation.** Method bodies are elided as `{ /* ... */ }` or `=> default;`. Types that appear only in examples and are not part of this architecture (`MainMenuScope`, `BattleService`, `BattleGrid`, `Item`, `ItemStack`, `StatusDefinition`, `ContentCatalogBuilder`, `ContentValidator`, `TestTarget`, `TestContext`, …) are illustrative — create them as your game needs. Third-party types (`InkFile`, `Story`, `InputAction`, `AssetReferenceGameObject`) come from their packages.
+
 ## Composition
 
 ### `IScope`
@@ -31,6 +33,7 @@ public sealed class GameClock
     public void Resume() { Paused = false; Time.timeScale = 1f; }
 }
 ```
+Lives in `Game.Runtime` (it uses `UnityEngine.Time`), not `Game.Core`.
 
 ### `RootScope` — global services
 ```csharp
@@ -61,9 +64,9 @@ public sealed class RootScope
 ```csharp
 public sealed class LocalizationService
 {
-    public string CurrentLocale { get; }
-    public string Get(string lineId);          // resolve a line ID for the current locale
-    public void SetLocale(string localeCode);  // switch language at runtime
+    public string CurrentLocale { get; private set; }
+    public string Get(string lineId) => default;              // resolve for the current locale
+    public void SetLocale(string localeCode) { /* switch */ }
 }
 ```
 Backed by the Unity Localization package. See [systems/dialog.md](../systems/dialog.md).
@@ -182,7 +185,7 @@ public sealed class AbilityDefinition : ScriptableObject, IDefinition
 }
 ```
 
-`ContentCatalog` and `DefinitionRegistry<T>` are defined in [architecture/content-model.md](../architecture/content-model.md).
+`ContentCatalog` is defined in [architecture/content-loading.md](../architecture/content-loading.md); `DefinitionRegistry<T>` in [architecture/content-model.md](../architecture/content-model.md).
 
 ### `ICondition` — a gate on whether an ability/effect runs
 ```csharp
@@ -284,10 +287,10 @@ public sealed class ClaimHandle : IDisposable
 ```csharp
 public sealed class InputService
 {
-    public ClaimHandle Claim(InputAction action, Action<InputEvent> handler, object owner, int priority = 0);
-    public ClaimHandle ClaimOverride(InputAction action, Action<InputEvent> handler, object owner, int priority = 0);
-    public DisableHandle Disable(InputAction action, object owner);
-    public void ClearClaims();
+    public ClaimHandle Claim(InputAction action, Action<InputEvent> handler, object owner, int priority = 0) => default;
+    public ClaimHandle ClaimOverride(InputAction action, Action<InputEvent> handler, object owner, int priority = 0) => default;
+    public DisableHandle Disable(InputAction action, object owner) => default;
+    public void ClearClaims() { /* ... */ }
 }
 ```
 

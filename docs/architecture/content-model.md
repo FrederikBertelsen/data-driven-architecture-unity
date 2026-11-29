@@ -182,9 +182,10 @@ public sealed class AbilityInstance
 }
 ```
 
-Add a factory method to keep construction in one place:
+Add a factory method to keep construction in one place — on `AbilityDefinition`:
 
 ```csharp
+// on AbilityDefinition
 public AbilityInstance CreateInstance() => new AbilityInstance(this);
 ```
 

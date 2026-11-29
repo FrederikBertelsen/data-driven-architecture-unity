@@ -45,6 +45,8 @@ Key properties:
 - Uses the asset's own inspector (`[TableList]`, drawers), so your custom drawers apply.
 - Search comes from the menu tree.
 
+Shared types used here (`AbilityDefinition`, `IEffect`, `ContentCatalog`) are defined in [appendix/core-types.md](../appendix/core-types.md) and the architecture pages.
+
 Do **not** reimplement a table grid. If you want a table view, use `[TableList]` on a list, or a generic SO browser asset.
 
 ## Property drawers for polymorphic data

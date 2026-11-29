@@ -47,6 +47,7 @@ Why a DTO instead of serializing the service directly: the save format becomes e
 ```csharp
 public sealed class SaveService
 {
+    private const int CurrentVersion = 1;
     private readonly List<ISaveable> _saveables = new();
 
     public void Register(ISaveable s)   => _saveables.Add(s);
@@ -57,7 +58,7 @@ public sealed class SaveService
         var file = new SaveFile { Version = CurrentVersion };
         foreach (var s in _saveables)
             file.Sections[s.SaveKey] = s.CaptureState();
-        AtomicWrite(path, JsonConvert.SerializeObject(file, Formatting.Indented));
+        AtomicWrite(path, JsonConvert.SerializeObject(file, Formatting.Indented));   // see "Writing safely"
     }
 
     public void Load(string path)
@@ -110,8 +111,8 @@ Rules:
 
 ```json
 {
-  "version": 3,
-  "sections": {
+  "Version": 3,
+  "Sections": {
     "inventory": { "Items": [ ... ] },
     "progression": { "Flags": { ... } },
     "dialog": { "StoryState": "..." }
@@ -119,8 +120,9 @@ Rules:
 }
 ```
 
-- **`version`** — an integer bumped whenever the schema changes.
-- **`sections`** — a dictionary keyed by `SaveKey`. Use a serializer that supports dictionaries and polymorphism (Newtonsoft), not `JsonUtility`.
+- **`Version`** — an integer bumped whenever the schema changes.
+- **`Sections`** — a dictionary keyed by `SaveKey` (the lowercase strings above are save keys, not type names). Use a serializer that supports dictionaries and polymorphism (Newtonsoft), not `JsonUtility`.
+- Field names are serialized as-is (Newtonsoft default is PascalCase); add a `CamelCasePropertyNamesContractResolver` if you prefer camelCase.
 
 ## Writing safely
 

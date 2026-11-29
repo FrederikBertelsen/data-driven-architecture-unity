@@ -10,7 +10,7 @@
 
 ---
 
-> **Reading note.** This appendix surveys the field and, throughout, records the *survey's* opinions and recommendations — naming and folder conventions (§1.2), a source-of-truth shape (§2.5), tooling preferences (§6), and a checklist (§9). None of these are this architecture's rules. Where the survey and the main docs differ, the main docs win. Two notable conflicts: §1.2's naming/folder advice differs from [assemblies-and-folders.md](../architecture/assemblies-and-folders.md), and §2.5's spreadsheet-first source of truth is optional — this architecture defaults to **SO-native** content (see [content-model.md](../architecture/content-model.md#source-of-truth)).
+> **Reading note.** This appendix surveys the field and records the *survey's* opinions and recommendations. They appear **throughout** — including but not limited to naming and folder conventions (§1.2), a source-of-truth shape (§2.5), tooling preferences (§6), design guidance (§5.7, §7.6), and a checklist (§9). None of these are this architecture's rules; where the survey and the main docs differ, the main docs win. Two notable conflicts: §1.2's naming/folder advice differs from [assemblies-and-folders.md](../architecture/assemblies-and-folders.md), and §2.5's spreadsheet-first source of truth is optional — this architecture defaults to **SO-native** content (see [content-model.md](../architecture/content-model.md#source-of-truth)).
 
 ## TL;DR — the decisions that matter
 

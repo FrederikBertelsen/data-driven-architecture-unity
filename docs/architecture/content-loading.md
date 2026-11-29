@@ -26,7 +26,7 @@ public sealed class NpcDefinition : ScriptableObject, IDefinition
 
 ## The ContentCatalog
 
-A single ScriptableObject (or one per content type) holding lists of definitions:
+A single ScriptableObject (or one per content type) holding lists of definitions (shared types in [core-types.md](../appendix/core-types.md)):
 
 ```csharp
 public sealed class ContentCatalog : ScriptableObject
@@ -36,10 +36,12 @@ public sealed class ContentCatalog : ScriptableObject
     public List<ItemDefinition>    Items = new();
 
     public DefinitionRegistry<AbilityDefinition> AbilitiesById { get; private set; }
+    public DefinitionRegistry<NpcDefinition>     NpcsById { get; private set; }
 
     public void Build()
     {
         AbilitiesById = new DefinitionRegistry<AbilityDefinition>(Abilities);
+        NpcsById      = new DefinitionRegistry<NpcDefinition>(Npcs);
         // ... build each registry
     }
 }

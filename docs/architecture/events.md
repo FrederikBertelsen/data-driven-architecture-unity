@@ -11,6 +11,8 @@ A service exposes a normal C# `event` for things **it owns**:
 ```csharp
 public sealed class InventoryService
 {
+    private readonly List<Item> _items = new();
+
     public event Action<Item> ItemAdded;
     public event Action<Item> ItemRemoved;
 
@@ -19,6 +21,8 @@ public sealed class InventoryService
         _items.Add(item);
         ItemAdded?.Invoke(item);
     }
+
+    public bool TryBuy(string itemId) { /* business logic */ return true; }
 }
 ```
 

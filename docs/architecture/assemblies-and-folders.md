@@ -34,7 +34,7 @@ Only put something in `Game.Core` if it is genuinely engine-agnostic. When in do
 
 ### `Game.Data` — definitions
 
-ScriptableObjects and the polymorphic data types that get serialized onto them (`IEffect`, `ICondition`, `ITargeting`). This layer *uses* `Game.Core` types but adds Unity serialization.
+ScriptableObject definitions and the polymorphic primitives that reference assets (`[SerializeReference]` types). Engine-agnostic primitives (e.g. `DamageEffect`) live in `Game.Core`; primitives that reference Unity assets (a `Sprite`, another definition — e.g. `ApplyStatusEffect`) live here. This layer *uses* `Game.Core` types but adds Unity serialization.
 
 Definitions are **immutable at runtime**. They describe *what something is*, never *what is happening*.
 
@@ -56,13 +56,13 @@ Assets/
     Core/                     Game.Core.asmdef
       Common/                 math, IDs, result types
       Stats/                  stat blocks, modifiers
-      Effects/                IEffect, resolvers
+      Effects/                IEffect, engine-agnostic effects (DamageEffect), resolvers
       Abilities/              ability runtime logic
       <Domain>/               other pure-logic domains
 
     Data/                     Game.Data.asmdef
       Definitions/            <Thing>Definition SOs
-      Effects/                [SerializeReference] effect types
+      Effects/                asset-referencing primitives (ApplyStatusEffect)
       Registries/             ContentCatalog, DefinitionRegistry
       Config/                 GameSettings, tuning
 

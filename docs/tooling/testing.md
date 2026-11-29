@@ -100,7 +100,7 @@ public void Parameterized_example(int value) { /* ... */ }
 - Run Unity edit-mode tests via the Unity Test Runner in batch mode.
 - Gate merges on both.
 
-A headless simulation or benchmark harness (for a simulation-heavy game) references `Game.Core` **by reference, never by copy**, so there is one source of truth.
+A headless simulation or benchmark harness (for a simulation-heavy game) consumes the **same `Game.Core` sources** (via the wildcard/project reference above), never a copied fork, so there is one source of truth.
 
 ## Anti-patterns
 
@@ -108,5 +108,5 @@ A headless simulation or benchmark harness (for a simulation-heavy game) referen
 - **Manually maintained test lists** — add tests via attributes so they are discovered.
 - **Reflection to poke private fields in tests** — test through the public surface, or make the seam public.
 - **Testing only through Unity** — pure logic belongs in the fast project.
-- **Copying the engine into a second project** — reference the shared assembly instead.
+- **Copying the engine into a second project** — consume the shared `Game.Core` sources instead.
 - **Blanket `*.csproj` gitignore** — the test project must be committed.

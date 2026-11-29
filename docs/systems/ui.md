@@ -21,6 +21,7 @@ public sealed class InventoryView : MonoBehaviour
     public event Action<string> BuyClicked;   // intent out: item id
 
     private readonly List<ItemVm> _items = new();
+    private string _selectedId;
 
     public void Render(IReadOnlyList<ItemVm> items)
     {
@@ -53,7 +54,6 @@ public sealed class InventoryPresenter : IDisposable
 
     private void OnChanged(Item item) => _view.Render(BuildVm());
     private void OnBuy(string itemId) => _inventory.TryBuy(itemId);   // system decides
-
     private IReadOnlyList<ItemVm> BuildVm() => /* map service state → view models */ null;
 
     public void Dispose()
@@ -64,7 +64,7 @@ public sealed class InventoryPresenter : IDisposable
 }
 ```
 
-Who creates the presenter: the scope that owns `InventoryService`, passing the scene's `InventoryView`. The view never reaches for anything.
+Who creates the presenter: the scope that owns `InventoryService` (the example service from [events.md](../architecture/events.md)), passing the scene's `InventoryView`. The view never reaches for anything.
 
 Why:
 - UI cannot become a second source of truth for game rules.

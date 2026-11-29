@@ -177,11 +177,13 @@ bus.Subscribe<ItemPickedUp>(OnPickedUp);
 
 ## Recipe: Add a save section
 
-1. **Implement `ISaveable`** on the service:
+1. **Implement `ISaveable`** on the service — the same `CraftingService` from the system recipe, gaining the interface:
 
 ```csharp
 public sealed class CraftingService : ISaveable
 {
+    // ... existing members from the system recipe ...
+
     public string SaveKey => "crafting";
     public int LoadPriority => 20;
     private List<string> _knownRecipes = new();

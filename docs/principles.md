@@ -41,6 +41,8 @@ public sealed class AbilityInstance
 }
 ```
 
+`IEffect` and the other primitives are defined in [appendix/core-types.md](appendix/core-types.md).
+
 Mutating a `ScriptableObject` at runtime causes the classic bug where the editor keeps the change but the build does not. **State never goes on an asset.**
 
 ## 3. Compose small pieces; don't inherit a hierarchy

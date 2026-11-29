@@ -62,33 +62,43 @@ public sealed class InputService
     private readonly Dictionary<InputAction, List<Claim>> _claims = new();
 
     // Exclusive: fails (returns null) if the action is already claimed.
-    public ClaimHandle Claim(InputAction action, Action<InputEvent> handler, object owner, int priority = 0);
+    public ClaimHandle Claim(InputAction action, Action<InputEvent> handler, object owner, int priority = 0) => default;
 
     // Override: always succeeds, pushes on top (steals input).
-    public ClaimHandle ClaimOverride(InputAction action, Action<InputEvent> handler, object owner, int priority = 0);
+    public ClaimHandle ClaimOverride(InputAction action, Action<InputEvent> handler, object owner, int priority = 0) => default;
 
     // Refcounted suspend without releasing the claim.
-    public DisableHandle Disable(InputAction action, object owner);
+    public DisableHandle Disable(InputAction action, object owner) => default;
 
-    public void ClearClaims();
+    public void ClearClaims() { /* ... */ }
+
+    private sealed class Claim
+    {
+        public object Owner;
+        public int Priority;
+        public Action<InputEvent> Handler;
+    }
 }
 ```
 
-Dispatch walks the stack top-down and gives the input to the first valid claim:
+Dispatch gives the input to the **highest-priority** live claim (ties go to the most recently added):
 
 ```csharp
 private void Dispatch(InputAction action, InputEvent evt)
 {
     if (!_claims.TryGetValue(action, out var stack)) return;
 
-    // Highest priority wins; ties resolved by insertion order (top of stack first).
-    for (int i = stack.Count - 1; i >= 0; i--)
+    // Highest priority wins; >= means a later claim wins ties (most recent first).
+    Claim winner = null;
+    for (int i = 0; i < stack.Count; i++)
     {
         var claim = stack[i];
-        if (!IsAlive(claim.Owner)) { stack.RemoveAt(i); continue; }
-        claim.Handler(evt);
-        return;   // consumed by the top claim
+        if (!IsAlive(claim.Owner)) { stack.RemoveAt(i); i--; continue; }
+        if (winner == null || claim.Priority >= winner.Priority)
+            winner = claim;
     }
+
+    winner?.Handler(evt);   // only the winner consumes the input
 }
 ```
 

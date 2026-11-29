@@ -42,7 +42,15 @@ Remove debug output from release builds at zero cost:
 public static void Info(string cat, string msg) => Debug.Log($"[{cat}] {msg}");
 ```
 
-`[Conditional]` removes the call site entirely when the symbol is not defined. Use `UNITY_EDITOR`, or `UNITY_EDITOR || DEVELOPMENT_BUILD` if you want logs in development builds.
+`[Conditional]` removes the call site entirely when the symbol is not defined. Use `UNITY_EDITOR`. To also keep logs in development builds, add a second attribute — `ConditionalAttribute` is `AllowMultiple`, and the call is emitted if **any** listed symbol is defined:
+
+```csharp
+[Conditional("UNITY_EDITOR")]
+[Conditional("DEVELOPMENT_BUILD")]
+public static void Info(string cat, string msg) => Debug.Log($"[{cat}] {msg}");
+```
+
+`[Conditional]` takes a single bare symbol per attribute — `[Conditional("A || B")]` does **not** compile.
 
 Keep `Warn`/`Error` unconditioned so real problems still surface.
 
@@ -50,19 +58,25 @@ Keep `Warn`/`Error` unconditioned so real problems still surface.
 
 Unity's Console cannot express things like *"warnings from `[Battle]` **or** `[Save]`"* — it has a single substring box and type toggles, no OR and no categories.
 
-If you actually hit that need, add a **filter set** to the wrapper (about 30 lines):
+If you actually hit that need, extend the wrapper with a **filter set** (about 30 lines). This **replaces** the simple wrapper above:
 
 ```csharp
+public enum LogLevel { Info, Warn, Error }
+
 public static class Log
 {
     private static LogLevel _min = LogLevel.Info;
-    private static readonly HashSet<string> _only = new();   // empty = all
+    private static readonly HashSet<string> _only = new();   // empty = all categories
 
     public static void SetFilter(LogLevel min, params string[] categories)
     {
         _min = min; _only.Clear();
         foreach (var c in categories) _only.Add(c);
     }
+
+    public static void Info(string cat, string msg)  => Emit(cat, LogLevel.Info, msg);
+    public static void Warn(string cat, string msg)  => Emit(cat, LogLevel.Warn, msg);
+    public static void Error(string cat, string msg) => Emit(cat, LogLevel.Error, msg);
 
     private static void Emit(string cat, LogLevel level, string msg)
     {
@@ -82,6 +96,7 @@ If you want full control over filtering, build a console window as **dev tooling
 1. Implement `ILogHandler` to capture every log:
 
 ```csharp
+// LogEntry is your own struct: { LogType Type; string Message; }
 public sealed class CaptureHandler : ILogHandler
 {
     public readonly List<LogEntry> Entries = new();
