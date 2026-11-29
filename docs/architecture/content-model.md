@@ -22,6 +22,7 @@ A definition is a ScriptableObject holding only data:
 public sealed class AbilityDefinition : ScriptableObject, IDefinition
 {
     [Required] public string Id;
+    string IDefinition.Id => Id;   // the serialized field satisfies the interface property
     public string DisplayName;
     public Sprite Icon;
     public float Cooldown = 1f;

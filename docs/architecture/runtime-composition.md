@@ -119,7 +119,7 @@ public sealed class DialogOverlay : IScope
 Pushed and popped:
 
 ```csharp
-stack.Push(new DialogOverlay(root));
+stack.Push(new DialogOverlay(root, interact));
 // ...
 stack.Pop(overlay);
 ```

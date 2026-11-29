@@ -166,7 +166,17 @@ public interface IEffect { void Apply(IEffectContext ctx); }
 ```csharp
 public interface IDefinition { string Id { get; } }
 ```
-Definitions implement it so registries can index them by stable ID. `ContentCatalog` and `DefinitionRegistry<T>` are defined in [architecture/content-model.md](../architecture/content-model.md).
+Definitions implement it so registries can index them by stable ID. `Id` is a serialized **field** on definitions (Unity does not serialize auto-properties), so each implements the interface property explicitly:
+
+```csharp
+public sealed class AbilityDefinition : ScriptableObject, IDefinition
+{
+    [Required] public string Id;
+    string IDefinition.Id => Id;
+}
+```
+
+`ContentCatalog` and `DefinitionRegistry<T>` are defined in [architecture/content-model.md](../architecture/content-model.md).
 
 ### `ICondition` — a gate on whether an ability/effect runs
 ```csharp

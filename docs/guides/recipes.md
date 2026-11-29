@@ -51,6 +51,7 @@ That is the "new capability" path: one small class, plus the context method it n
 public sealed class ItemDefinition : ScriptableObject, IDefinition
 {
     [Required] public string Id;
+    string IDefinition.Id => Id;   // serialized field satisfies the interface property
     public string DisplayName;
     public Sprite Icon;
     public int Value;

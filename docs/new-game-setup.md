@@ -274,6 +274,7 @@ Pick a genre-agnostic type (e.g. an **Ability**). For it:
    public sealed class AbilityDefinition : ScriptableObject, IDefinition
    {
        [Required] public string Id;
+       string IDefinition.Id => Id;   // serialized field satisfies the interface property
        public float Cooldown = 1f;
        [SerializeReference] public List<IEffect> Effects = new();
    }
