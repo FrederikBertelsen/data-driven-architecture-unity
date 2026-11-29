@@ -196,6 +196,8 @@ public interface ICondition { bool IsMet(IEffectContext ctx); }
 ```csharp
 public interface ITargeting { ITarget Resolve(IEffectContext ctx); }
 ```
+> Most games have **AoE** abilities. Return `IReadOnlyList<ITarget>` (or yield a set) when targeting can
+> affect more than one unit; the ability system applies each `IEffect` once per resolved target.
 
 ### `ITrigger` — which event activates an ability
 ```csharp

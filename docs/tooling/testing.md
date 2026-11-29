@@ -6,9 +6,11 @@ Use the Unity Test Framework (NUnit) for engine-touching tests, and a plain NUni
 
 | Home | Runs | Use for |
 |---|---|---|
-| **`Tests/Core.Tests/`** (standalone NUnit `.csproj`, no Unity) | `dotnet test`, CI, milliseconds | Pure logic in `Game.Core` |
-| **`Tests/EditMode/`** (Unity Test Framework) | Unity, edit mode | Editor tooling, asset/data logic |
-| **`Tests/PlayMode/`** (Unity Test Framework) | Unity, play mode | Runtime integration, MonoBehaviours, coroutines |
+| **`Tests/Core.Tests/`** (standalone NUnit `.csproj`, **outside `Assets/`**) | `dotnet test`, CI, milliseconds | Pure logic in `Game.Core` |
+| **`Assets/Tests/EditMode/`** (Unity Test Framework) | Unity, edit mode | Editor tooling, asset/data logic |
+| **`Assets/Tests/PlayMode/`** (Unity Test Framework) | Unity, play mode | Runtime integration, MonoBehaviours, coroutines |
+
+EditMode/PlayMode are **asmdefs**, so they must live **under `Assets/`**. `Core.Tests` is a **standalone `.csproj`**, so it must live **outside `Assets/`** (no asmdef → its `.cs` files would otherwise be pulled into Unity's default assembly and fail). See [unity-and-dotnet.md](unity-and-dotnet.md).
 
 Because `Game.Core` has no Unity reference (see [assemblies-and-folders.md](../architecture/assemblies-and-folders.md)), its tests can run without opening Unity — fast enough for every save and for CI.
 
@@ -42,6 +44,12 @@ Rules for this to keep working:
 - `Game.Core` must contain **only** engine-agnostic code — no `using UnityEngine`. If it references Unity, the wildcard project will not compile, which is a useful guardrail.
 - The wildcard path must match the `Game.Core` asmdef folder.
 - Run with `dotnet test Tests/Core.Tests`.
+
+> **This project is the *laxer* compiler — Unity is the gate.** It targets net8.0, so it happily
+> accepts C# 10+ features (file-scoped namespaces, `record struct`, collection expressions) and BCL
+> types (`PriorityQueue<,>`, `System.Text.Json`) that **Unity's C# 9 / netstandard2.1 profile rejects**.
+> A green `dotnet test` does **not** prove Unity compiles. Keep `Game.Core` C# 9-compatible and run
+> `unity recompile` before committing — see [unity-and-dotnet.md](unity-and-dotnet.md).
 
 > **`.gitignore` caveat:** the usual Unity `.gitignore` excludes `*.csproj`/`*.sln` because Unity regenerates them. This test project is **hand-written and must be committed.** Do not use a blanket `*.csproj` ignore; either ignore Unity's generated projects by name, or un-ignore this one:
 > ```

@@ -77,6 +77,11 @@ public interface IModifier  { void Apply(IStatBlock stats); }
 public interface IStatBlock { int Get(string statId); void Add(string statId, int amount); }
 ```
 
+> **Area abilities need multiple targets.** `ITargeting.Resolve` returns a single `ITarget` above for
+> readability, but most games have AoE/area effects. Return `IReadOnlyList<ITarget>` from `Resolve`
+> (or use a targeting that yields a set); the ability system then applies the effects once per resolved
+> target.
+
 Concrete effects implement `IEffect`:
 
 ```csharp
@@ -105,6 +110,27 @@ ChainLight  → [ Damage(15), JumpToNearest(3) ]
 ```
 
 All three are the **same class** (`AbilityDefinition`), differing only in data. Add a new kind of effect (`JumpToNearest`) and it becomes available to every ability forever.
+
+### Adopting the content model in an existing engine
+
+If you already have a runtime ability/part/enemy model — often **enum-driven** (`EffectType`/`TargetType`
+switches) — reconcile it; do **not** keep two models. The pattern:
+
+1. **Definitions → instances.** Keep the asset as the *definition*; add a plain-C# **instance**
+   (`AbilityInstance`, `PartInstance`) built from it, holding the primitive lists
+   (`ITrigger`/`ITargeting`/`ICondition`/`IEffect`). The definition stays immutable.
+2. **Replace enum dispatch with the primitives.** `switch (effectType)` / `switch (targetType)` becomes
+   `foreach (var e in instance.Effects) e.Apply(ctx)` and `instance.Targeting.Resolve(ctx)`, where `ctx`
+   is a small adapter over your battle/actor state (`IEffectContext`). Effects stay decoupled from
+   concrete types.
+3. **Update the decision code.** AI/agents that scored abilities by enum (`EffectType == Recharge`)
+   pattern-match the primitive instead (`effect is RechargeEffect r`). This is the fiddliest part — keep
+   behaviour identical and lean on the tests.
+4. **Delete the enum model** once nothing references it, and migrate the tests to assert observable
+   outcomes (resource deltas) or primitive types.
+
+Payoff is the same as for new code: a new *kind* of effect is one class, usable by every asset — no
+engine change.
 
 ### The primitive categories
 

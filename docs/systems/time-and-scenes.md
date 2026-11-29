@@ -81,9 +81,10 @@ public sealed class OverworldScope : IScope
 
     public async void Enter()
     {
-        await SceneManager.LoadSceneAsync("Overworld", LoadSceneMode.Additive);
-        _scene = FindSceneRoot("Overworld");   // the SceneRoot in the loaded scene
-        _scene.Initialize(_root);              // inject scene actors
+        var op = SceneManager.LoadSceneAsync("Overworld", LoadSceneMode.Additive);
+        while (!op.isDone) await Task.Yield();   // AsyncOperation isn't reliably awaitable as-is
+        _scene = FindSceneRoot("Overworld");     // the SceneRoot in the loaded scene
+        _scene.Initialize(_root);                // inject scene actors
     }
 
     public void Exit() => SceneManager.UnloadSceneAsync("Overworld");

@@ -36,6 +36,7 @@ A way to structure a Unity game so that:
    - [validation.md](tooling/validation.md)
    - [repo-hygiene.md](tooling/repo-hygiene.md)
    - [agent-integration.md](tooling/agent-integration.md) — connect a coding agent to Unity (CLI / MCP)
+   - [unity-and-dotnet.md](tooling/unity-and-dotnet.md) — pin the Editor, C# level & BCL limits, coexisting .NET projects
 6. **Guides** — task-oriented walkthroughs:
    - [recipes.md](guides/recipes.md) — add content, add a mechanic, add a system, add a scope.
    - [anti-patterns.md](guides/anti-patterns.md) — what not to build.
@@ -60,3 +61,4 @@ A way to structure a Unity game so that:
 - The **anti-patterns.md** page lists the specific things to refuse to build.
 - When in doubt about placement, **assemblies-and-folders.md** answers "where does this file go."
 - To give the agent a live feedback loop with the Editor, see **agent-integration.md**.
+- Before writing code that Unity must compile, read **unity-and-dotnet.md** (Editor version, C# 9 limits, BCL gaps).
