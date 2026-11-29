@@ -93,7 +93,7 @@ The presenter maps service state → view models. The view renders them. This ke
 Screens that appear over whatever mode is active (dialogue, pause, inventory) are **overlay scopes**:
 
 ```csharp
-stack.Push(new DialogOverlay(root));
+stack.Push(new DialogOverlay(root, interactAction));   // overlay claims input while open
 stack.Pop(overlay);
 ```
 

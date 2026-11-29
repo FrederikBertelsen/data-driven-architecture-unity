@@ -9,7 +9,7 @@ Two channels, for two different jobs. Use the right one.
 A service exposes a normal C# `event` for things **it owns**:
 
 ```csharp
-public sealed class Inventory
+public sealed class InventoryService
 {
     public event Action<Item> ItemAdded;
     public event Action<Item> ItemRemoved;
@@ -121,7 +121,8 @@ If you find yourself publishing many events through the bus, check whether those
 ## Naming
 
 - Event structs: `<Subject><PastTense>` — `EnemyKilled`, `LevelCompleted`, `ItemPickedUp`.
-- Local events: `On<Thing>` — `OnItemAdded`, `OnDeath`.
+- Local events: named for the fact that happened — `ItemAdded`, `LineShown`, `Ended`.
+- Handler methods that subscribe: `On<Thing>` — `OnItemAdded`, `OnLineShown`.
 - Group bus events by domain in folders or namespaces (`Events/Combat/`, `Events/Progression/`).
 
 ## Anti-patterns

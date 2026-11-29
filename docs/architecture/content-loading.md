@@ -34,10 +34,6 @@ public sealed class ContentCatalog : ScriptableObject
     public List<NpcDefinition>     Npcs = new();
     public List<ItemDefinition>    Items = new();
 
-    // Built once at load into lookup dictionaries.
-    private Dictionary<string, AbilityDefinition> _abilitiesById;
-    // ... one per type
-
     public DefinitionRegistry<AbilityDefinition> AbilitiesById { get; private set; }
 
     public void Build()

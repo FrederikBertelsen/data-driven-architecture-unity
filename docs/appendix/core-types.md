@@ -90,13 +90,11 @@ public sealed class ScopeStack
 ```csharp
 public sealed class SceneRoot : MonoBehaviour
 {
-    private RootScope _root;
     private readonly List<IUpdatable> _ticks = new();
 
     // Called by the scope that loaded this scene, after the load completes.
     public void Initialize(RootScope root)
     {
-        _root = root;
         foreach (var actor in FindObjectsByType<SceneActor>(FindObjectsSortMode.None))
             actor.Init(root, this);
     }
@@ -163,6 +161,12 @@ public interface IEffectContext
 ```csharp
 public interface IEffect { void Apply(IEffectContext ctx); }
 ```
+
+### `IDefinition` — content identity
+```csharp
+public interface IDefinition { string Id { get; } }
+```
+Definitions implement it so registries can index them by stable ID. `ContentCatalog` and `DefinitionRegistry<T>` are defined in [architecture/content-model.md](../architecture/content-model.md).
 
 ### `ICondition` — a gate on whether an ability/effect runs
 ```csharp

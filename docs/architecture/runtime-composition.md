@@ -100,11 +100,19 @@ An overlay is a scope that stacks on top of the active mode instead of replacing
 public sealed class DialogOverlay : IScope
 {
     private readonly RootScope _root;
-    public DialogOverlay(RootScope root) => _root = root;
+    private readonly InputAction _interact;
+    private ClaimHandle _claim;
 
-    public void Enter() { /* push dialog UI, claim input */ }
-    public void Exit()  { /* pop UI, release input */ }
+    public DialogOverlay(RootScope root, InputAction interact)
+    {
+        _root = root;
+        _interact = interact;
+    }
+
+    public void Enter() { /* push dialog UI */ _claim = _root.Input.ClaimOverride(_interact, OnAdvance, this, priority: 100); }
+    public void Exit()  { /* pop UI */ _claim.Dispose(); }
     public void Tick(float dt) { }
+    private void OnAdvance(InputEvent e) { if (e.Pressed) _root.Dialog.Advance(); }
 }
 ```
 
@@ -198,12 +206,10 @@ public sealed class GameClock
 ```csharp
 public sealed class SceneRoot : MonoBehaviour
 {
-    private RootScope _root;
     private readonly List<IUpdatable> _ticks = new();
 
     public void Initialize(RootScope root)
     {
-        _root = root;
         foreach (var actor in FindObjectsByType<SceneActor>(FindObjectsSortMode.None))
             actor.Init(root, this);
     }

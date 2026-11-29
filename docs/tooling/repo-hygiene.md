@@ -17,6 +17,9 @@ Without Force Text, `.unity`/`.prefab`/`.asset` files are binary and cannot be m
 Ignore Unity's generated folders:
 
 ```
+# macOS
+.DS_Store
+
 [Ll]ibrary/
 [Tt]emp/
 [Oo]bj/
@@ -38,6 +41,8 @@ The `!Tests/**/*.csproj` line matters: the `Tests/Core.Tests/Core.Tests.csproj` 
 ## `.gitattributes` — YAML merge and LFS
 
 ```
+*.cs text diff=csharp
+
 # Unity YAML
 *.unity   merge=unityyamlmerge
 *.prefab  merge=unityyamlmerge

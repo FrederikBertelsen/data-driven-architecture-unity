@@ -34,7 +34,7 @@ public sealed class KnockbackEffect : IEffect
 
 3. **Verify the drawer picks it up.** The `[CustomPropertyDrawer(typeof(IEffect), true)]` drawer (see [editor-tooling.md](../tooling/editor-tooling.md)) automatically lists new `IEffect` types. No registration needed.
 
-4. **Test it** — in `Game.Core.Tests` if the class lives in `Core` (pure logic), otherwise in edit-mode tests.
+4. **Test it** — in `Tests/Core.Tests` if the class lives in `Core` (pure logic), otherwise in edit-mode tests.
 
 5. Done. The effect is now available to every ability, forever.
 
@@ -48,7 +48,7 @@ That is the "new capability" path: one small class, plus the context method it n
 
 ```csharp
 [CreateAssetMenu(menuName = "Game/Item")]
-public sealed class ItemDefinition : ScriptableObject
+public sealed class ItemDefinition : ScriptableObject, IDefinition
 {
     [Required] public string Id;
     public string DisplayName;
@@ -131,7 +131,7 @@ public sealed class ArenaScope : IScope
 }
 ```
 
-2. **Register its scene** — add the scene name to `SceneConfig` and the scene itself to Build Settings (the build validator checks they match).
+2. **Register its scene** — add the scene name to [`SceneConfig`](../systems/time-and-scenes.md#scene-references) and the scene itself to Build Settings (the build validator checks they match).
 
 3. **Push/pop it** from wherever the transition happens:
 

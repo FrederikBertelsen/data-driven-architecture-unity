@@ -129,10 +129,10 @@ Nested disables are counted, so releasing one does not re-enable while another i
 ## Lifetime
 
 - Claims are tied to an owner. When the owner is destroyed, the claim is dropped.
-- Clear claims on scope unload so a stale owner cannot block input after a scene change.
+- Clear claims when the scope that owns them exits, so a stale owner cannot block input after a scene change:
 
 ```csharp
-bus.Subscribe<ScopeUnloaded>(_ => input.ClearClaims());
+public void Exit() => _root.Input.ClearClaims();
 ```
 
 Prefer explicit disposal over weak-reference cleanup; the handle should be released in the owner's teardown.
@@ -162,6 +162,8 @@ public sealed class DialogOverlay : IScope
     public void Tick(float dt) { }
 }
 ```
+
+This is the same overlay shown in [runtime-composition.md](../architecture/runtime-composition.md); the dialogue flow it drives is in [dialog.md](dialog.md).
 
 ## Anti-patterns
 

@@ -90,7 +90,7 @@ Right-click each code folder → **Create → Assembly Definition**. Name and co
 | `Game.Tests.EditMode` | `Tests/EditMode/` | all | — |
 | `Game.Tests.PlayMode` | `Tests/PlayMode/` | all | — |
 
-`Tests/Core.Tests/` is **not** an asmdef — it is a standalone `.csproj` (step 11). Also add third-party assemblies to the relevant references (Odin to `Game.Editor`; Ink to `Game.Runtime`).
+`Tests/Core.Tests/` is **not** an asmdef — it is a standalone `.csproj` (step 11). Also add third-party assemblies to the relevant references: Odin **attributes** to `Game.Data` (definitions use `[Required]`), Odin's editor assemblies to `Game.Editor`, and Ink to `Game.Runtime`.
 
 **Why:** the reference table is the architecture. `Game.Core` cannot see Unity, so simulation logic is portable and headless-testable. `Game.Runtime` cannot see `Game.Editor`, so editor code can never leak into a build. Both are enforced by the compiler.
 
@@ -271,7 +271,7 @@ Pick a genre-agnostic type (e.g. an **Ability**). For it:
 1. **A definition SO** in `Data/Definitions/`:
    ```csharp
    [CreateAssetMenu(menuName = "Game/Ability")]
-   public sealed class AbilityDefinition : ScriptableObject
+   public sealed class AbilityDefinition : ScriptableObject, IDefinition
    {
        [Required] public string Id;
        public float Cooldown = 1f;

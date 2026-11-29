@@ -19,7 +19,7 @@ A definition is a ScriptableObject holding only data:
 
 ```csharp
 [CreateAssetMenu(menuName = "Game/Ability")]
-public sealed class AbilityDefinition : ScriptableObject
+public sealed class AbilityDefinition : ScriptableObject, IDefinition
 {
     [Required] public string Id;
     public string DisplayName;
@@ -179,9 +179,16 @@ Never load content by path (`Resources.Load("Data/Abilities/fireball")`). See [c
 A **`ContentCatalog`** ScriptableObject holds references to all definitions, grouped by type. A generic registry wraps it:
 
 ```csharp
-public sealed class DefinitionRegistry<T> where T : ScriptableObject
+public interface IDefinition { string Id { get; } }
+
+public sealed class DefinitionRegistry<T> where T : ScriptableObject, IDefinition
 {
     private readonly Dictionary<string, T> _byId = new();
+
+    public DefinitionRegistry(IEnumerable<T> items)
+    {
+        foreach (var item in items) _byId[item.Id] = item;
+    }
 
     public T Get(string id) => _byId.TryGetValue(id, out var v) ? v : null;
 }

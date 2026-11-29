@@ -50,7 +50,7 @@ Rules for this to keep working:
 > ```
 > See [repo-hygiene.md](repo-hygiene.md).
 
-## `Game.Core.Tests`
+## The Core test project
 
 ```csharp
 [TestFixture]

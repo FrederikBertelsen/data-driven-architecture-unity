@@ -98,13 +98,17 @@ Scenes live and die with their scope — one clear owner, no orphaned scenes. Th
 `SceneAsset` is an **editor-only** type, so a runtime `ScriptableObject` cannot hold one. Store the scene **name** (a string) instead, with an editor picker and a build check:
 
 ```csharp
+// Marker attribute so the editor drawer knows which string fields are scene names.
+// Uses UnityEngine.PropertyAttribute, so it is runtime-safe.
+public sealed class SceneNameAttribute : PropertyAttribute { }
+
 [CreateAssetMenu(menuName = "Game/Scene Config")]
 public sealed class SceneConfig : ScriptableObject
 {
     // Scene names as they appear in Build Settings (or Addressables keys).
-    public string MainMenu;
-    public string Overworld;
-    public string Battle;
+    [SceneName] public string MainMenu;
+    [SceneName] public string Overworld;
+    [SceneName] public string Battle;
 }
 ```
 
