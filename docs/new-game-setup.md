@@ -84,7 +84,7 @@ Right-click each code folder → **Create → Assembly Definition**. Name and co
 | Assembly | Folder | References | Must NOT reference |
 |---|---|---|---|
 | `Game.Core` | `Core/` | *(none — no Unity)* | UnityEngine, UnityEditor, Data, Runtime, Editor |
-| `Game.Data` | `Data/` | `Game.Core` | Runtime, Editor |
+| `Game.Data` | `Data/` | `Game.Core`, Odin attributes | Runtime, Editor |
 | `Game.Runtime` | `Runtime/` | `Game.Core`, `Game.Data` | Editor |
 | `Game.Editor` | `Editor/` | `Game.Core`, `Game.Data`, `Game.Runtime` | — |
 | `Game.Tests.EditMode` | `Tests/EditMode/` | all | — |
@@ -163,7 +163,7 @@ public sealed class RootScope
         Audio = new AudioService();
         Input = new InputService(Bus);
         Loc = new LocalizationService();
-        Dialog = new DialogService(Bus, Loc);
+        Dialog = new DialogService(Loc);
     }
 }
 ```

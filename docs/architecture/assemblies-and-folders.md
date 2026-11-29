@@ -7,13 +7,15 @@ The assembly definitions are the architecture. They define the layers, and the c
 | Assembly | Contains | References | Must NOT reference |
 |---|---|---|---|
 | `Game.Core` | Domain/simulation logic, pure C# | *(nothing Unity)* | UnityEngine, UnityEditor, Data, Runtime, Editor |
-| `Game.Data` | ScriptableObject definitions, `[SerializeReference]` effect types | `Game.Core` | Runtime, Editor |
+| `Game.Data` | ScriptableObject definitions, `[SerializeReference]` effect types | `Game.Core`, Odin attributes | Runtime, Editor |
 | `Game.Runtime` | MonoBehaviours, views, scopes, services | `Game.Core`, `Game.Data` | Editor |
 | `Game.Editor` | Editor windows, drawers, importers, validators | `Game.Core`, `Game.Data`, `Game.Runtime` | — |
 | `Game.Tests.EditMode` | Unity Test Framework edit-mode tests | all | — |
 | `Game.Tests.PlayMode` | Unity Test Framework play-mode tests | all | — |
 
 Set **Auto Referenced = false** on all of them so every reference is explicit.
+
+> **Why `Game.Data` references Odin:** definitions use Odin attributes such as `[Required]` and `[ValidateInput]`. Odin's **attributes** ship in a runtime assembly (`Sirenix.OdinInspector.Attributes`), separate from the serializer, so referencing it from `Game.Data` is safe and does not pull the serializer or any editor code into runtime. If you prefer zero Odin in runtime layers, use `OnValidate` + the project validator instead of attributes.
 
 > **Not an asmdef:** `Tests/Core.Tests/` is a standalone NUnit `.csproj` (not a Unity assembly) that compiles the `Game.Core` sources directly so it can run without Unity. See [testing.md](../tooling/testing.md).
 

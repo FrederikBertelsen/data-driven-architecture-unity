@@ -50,10 +50,21 @@ public sealed class RootScope
         Audio = new AudioService();
         Input = new InputService(Bus);
         Loc = new LocalizationService();
-        Dialog = new DialogService(Bus, Loc);
+        Dialog = new DialogService(Loc);
     }
 }
 ```
+
+### `LocalizationService` — text and locale
+```csharp
+public sealed class LocalizationService
+{
+    public string CurrentLocale { get; }
+    public string Get(string lineId);          // resolve a line ID for the current locale
+    public void SetLocale(string localeCode);  // switch language at runtime
+}
+```
+Backed by the Unity Localization package. See [systems/dialog.md](../systems/dialog.md).
 
 ### `ScopeStack` — active scopes + ticking
 ```csharp
@@ -123,6 +134,7 @@ public sealed class GameBootstrap : MonoBehaviour
         Root = new RootScope(_catalog);
         Clock = new GameClock();
         Stack = new ScopeStack(Clock);
+        Stack.Push(new MainMenuScope(Root));   // enter the first scope
     }
 
     private void Update() => Stack.Tick(Time.deltaTime);
@@ -150,6 +162,32 @@ public interface IEffectContext
 ### `IEffect` — the extension point
 ```csharp
 public interface IEffect { void Apply(IEffectContext ctx); }
+```
+
+### `ICondition` — a gate on whether an ability/effect runs
+```csharp
+public interface ICondition { bool IsMet(IEffectContext ctx); }
+```
+
+### `ITargeting` — resolves who an ability affects
+```csharp
+public interface ITargeting { ITarget Resolve(IEffectContext ctx); }
+```
+
+### `ITrigger` — which event activates an ability
+```csharp
+public interface ITrigger { }   // marker; the ability system dispatches by concrete trigger type
+```
+
+### `IModifier` / `IStatBlock` — stat changes
+```csharp
+public interface IModifier { void Apply(IStatBlock stats); }
+
+public interface IStatBlock
+{
+    int Get(string statId);
+    void Add(string statId, int amount);
+}
 ```
 
 ## Persistence

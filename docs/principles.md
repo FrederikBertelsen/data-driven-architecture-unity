@@ -65,7 +65,7 @@ The project builds **three kinds of thing**, all small and bounded:
 
 1. The **content model** (definitions, effects, IDs, catalog).
 2. The **authoring tools** (editor windows, drawers, importers, validators).
-3. A few **thin glue layers** where no good tool exists and the layer is genuinely small: the save layer, the input claim stack, the logging wrapper.
+3. A few **thin glue layers** where no good tool exists and the layer is genuinely small: the event bus, the save layer, the input claim stack, the logging wrapper.
 
 Everything else uses an established tool:
 

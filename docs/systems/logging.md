@@ -1,6 +1,13 @@
 # Logging
 
-Do not build a logging framework. Use `Debug.Log` behind a tiny static wrapper, and let Unity's Console do the filtering.
+The runtime logging surface is a **~30-line static wrapper** over `Debug.Log` — one of the thin glue layers (see [principles.md §4](../principles.md#4-use-commodity-tools-for-commodity-problems)). It has no config asset and no runtime framework.
+
+What this page does **not** do is build the framework the [anti-patterns page](../guides/anti-patterns.md) refuses: a runtime logger + config asset + config editor. The two extras below are optional and are **not** runtime infrastructure:
+
+- the **filter set** is ~30 lines, added only if you hit a filtering case the Console genuinely cannot express;
+- the **console window** is editor **dev tooling** — the same category as the content studio. It never runs in a build and never touches gameplay code.
+
+Use `Debug.Log` behind the wrapper, and let Unity's Console do the filtering.
 
 ## The wrapper
 

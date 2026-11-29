@@ -93,23 +93,48 @@ public sealed class OverworldScope : IScope
 
 Scenes live and die with their scope — one clear owner, no orphaned scenes. The `SceneRoot` and its injection model are described in [runtime-composition.md](../architecture/runtime-composition.md#per-scene-injection).
 
-### Typed scene references
+### Scene references
 
-Do not store scene paths as strings scattered in code. Keep a config ScriptableObject holding typed references:
+`SceneAsset` is an **editor-only** type, so a runtime `ScriptableObject` cannot hold one. Store the scene **name** (a string) instead, with an editor picker and a build check:
 
 ```csharp
 [CreateAssetMenu(menuName = "Game/Scene Config")]
 public sealed class SceneConfig : ScriptableObject
 {
-    public SceneAsset MainMenu;
-    public SceneAsset Overworld;
-    public SceneAsset Battle;
+    // Scene names as they appear in Build Settings (or Addressables keys).
+    public string MainMenu;
+    public string Overworld;
+    public string Battle;
 }
 ```
 
-- Editor: authors pick scenes with a picker.
-- Runtime: resolve to the build path/name.
-- **Build validator:** assert every referenced scene is in the build. A missing scene becomes a build failure, not a runtime error.
+An **editor-only** drawer shows a real `SceneAsset` picker and writes the name:
+
+```csharp
+// Game.Editor
+[CustomPropertyDrawer(typeof(SceneNameAttribute))]
+public sealed class SceneNameDrawer : PropertyDrawer
+{
+    public override void OnGUI(Rect pos, SerializedProperty prop, GUIContent label)
+    {
+        var current = ScenePathFromName(prop.stringValue);
+        var scene = AssetDatabase.LoadAssetAtPath<SceneAsset>(current);
+
+        EditorGUI.BeginChangeCheck();
+        scene = EditorGUI.ObjectField(pos, label, scene, typeof(SceneAsset), false) as SceneAsset;
+        if (EditorGUI.EndChangeCheck())
+            prop.stringValue = scene != null
+                ? Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(scene))
+                : "";
+    }
+}
+```
+
+- **Editor:** authors pick a scene with a picker; the name is stored.
+- **Runtime:** `SceneManager.LoadSceneAsync(config.Overworld, LoadSceneMode.Additive)`.
+- **Build validator:** assert every name exists in `EditorBuildSettings.scenes`. A missing scene becomes a build failure, not a runtime error.
+
+**Alternative:** use **Addressables** scene references (`AssetReferenceScene`), which are runtime-safe and loaded by key. Use that when scenes ship as addressable content.
 
 ### Additive loading rules
 
@@ -133,6 +158,6 @@ MainMenuScope.Enter → load MainMenu scene
 
 - **Multiple update sources** — services reading `Time.deltaTime` directly, scattered `Update` loops. Pass `dt` through `Tick`.
 - **A second pause flag** — only `GameClock.Paused` exists.
-- **String scene paths** — typed references plus a build validator.
+- **Unvalidated scene references** — store the scene name, provide an editor picker, and validate against Build Settings at build time.
 - **Loading scenes from gameplay code** — scopes own scene loading.
 - **Fat scenes** — content belongs in assets, scenes stay thin.

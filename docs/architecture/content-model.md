@@ -65,6 +65,16 @@ public interface IEffectContext
 public interface ITarget { }   // marker; concrete targets implement it
 ```
 
+The other primitives follow the same shape — each is a one-method interface implemented by small classes:
+
+```csharp
+public interface ICondition { bool IsMet(IEffectContext ctx); }
+public interface ITargeting { ITarget Resolve(IEffectContext ctx); }
+public interface ITrigger   { }   // marker; dispatched by concrete trigger type
+public interface IModifier  { void Apply(IStatBlock stats); }
+public interface IStatBlock { int Get(string statId); void Add(string statId, int amount); }
+```
+
 Concrete effects implement `IEffect`:
 
 ```csharp

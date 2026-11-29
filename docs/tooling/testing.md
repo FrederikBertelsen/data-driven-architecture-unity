@@ -60,13 +60,15 @@ public sealed class DamageTests
     public void Damage_reduces_health()
     {
         var target = new TestTarget { Health = 100 };
-        new DamageEffect(30).Apply(new TestContext(target));
-        Assert.AreEqual(70, target.Health);
+        new DamageEffect { Amount = 30 }.Apply(new TestContext(target));
+        Assert.That(target.Health, Is.EqualTo(70));   // NUnit 4 constraint model
     }
 }
 ```
 
 Only references `Game.Core` types. `DamageEffect` lives in `Game.Core` because it needs no Unity types (see [content-model.md](../architecture/content-model.md#core-vs-data-placement-for-primitives)).
+
+> The `.csproj` above pins NUnit 4, which uses the **constraint model** (`Assert.That(x, Is.EqualTo(y))`). The classic `Assert.AreEqual` moved to `ClassicAssert` in NUnit 4 — use `Assert.That`.
 
 ## Unity Test Framework tests
 

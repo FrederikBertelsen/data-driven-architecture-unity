@@ -131,7 +131,7 @@ public sealed class ArenaScope : IScope
 }
 ```
 
-2. **Register its scene** in `SceneConfig` (typed reference) and in the build.
+2. **Register its scene** — add the scene name to `SceneConfig` and the scene itself to Build Settings (the build validator checks they match).
 
 3. **Push/pop it** from wherever the transition happens:
 

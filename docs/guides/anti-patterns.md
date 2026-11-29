@@ -11,10 +11,10 @@ The specific things this architecture refuses to build, and why. If you (or an L
 | A dialogue language | Ink (+ Unity Localization) | A custom DSL grows into a general scripting language |
 | A test runner | Unity Test Framework / NUnit | No discovery, no setup/teardown, no CI |
 | An SO inspector grid | Odin `[TableList]` / UI Toolkit | Loses custom drawers, churns allocations |
-| A logging framework | `Debug.Log` + a tiny wrapper | A logger + config + editor for `Debug.Log` |
-| A JSON stack | Newtonsoft Json.NET | `JsonUtility` limits force multiple systems |
+| A logging framework | `Debug.Log` + a tiny wrapper | A logger + config asset + config editor for `Debug.Log` |
+| A serialization library | Newtonsoft Json.NET | `JsonUtility` limits force multiple systems |
+| An event/stat library | a ~40-line typed `EventBus`, plain C# `event` | Reinventing a *library* with assets/codegen/editor surface |
 | A save framework | `ISaveable` + Newtonsoft | A package does not give you sections/versions/migrations |
-| A serialization/event/stat library | C# `event`, plain classes | Reinventing the standard library |
 
 ## Architectural mistakes
 

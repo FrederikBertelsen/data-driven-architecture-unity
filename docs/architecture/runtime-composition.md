@@ -40,7 +40,7 @@ public sealed class RootScope
         Audio = new AudioService();
         Input = new InputService(Bus);
         Loc = new LocalizationService();
-        Dialog = new DialogService(Bus, Loc);
+        Dialog = new DialogService(Loc);
     }
 }
 ```

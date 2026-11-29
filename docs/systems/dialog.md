@@ -23,15 +23,15 @@ Wrap Ink in a thin `DialogService` (a Root service) so the rest of the game neve
 ```csharp
 public sealed class DialogService
 {
-    private readonly EventBus _bus;
     private readonly LocalizationService _loc;
     private Story _story;
 
-    public DialogService(EventBus bus, LocalizationService loc)
-    {
-        _bus = bus;
-        _loc = loc;
-    }
+    // Local events — the dialogue UI (a direct consumer) subscribes to these.
+    public event Action<string, string> LineShown;              // (lineId, text)
+    public event Action<IReadOnlyList<string>> ChoicesOffered;
+    public event Action Ended;
+
+    public DialogService(LocalizationService loc) => _loc = loc;
 
     public void Run(InkFile file)
     {
@@ -46,19 +46,20 @@ public sealed class DialogService
         {
             var line = _story.Continue();                 // ignore the raw text
             var id = ExtractLineId(_story.currentTags);   // "#id:..."
-            var text = _loc.Get(id);                       // localized text
-            _bus.Publish(new DialogLineShown(id, text));
+            LineShown?.Invoke(id, _loc.Get(id));           // localized text
             return;                                        // pause per line
         }
         if (_story.currentChoices.Count > 0)
-            _bus.Publish(new DialogChoicesOffered(ReadChoices()));
+            ChoicesOffered?.Invoke(ReadChoices());
         else
-            _bus.Publish(new DialogEnded());
+            Ended?.Invoke();
     }
 
     public void Choose(int index) { _story.ChooseChoiceIndex(index); Advance(); }
 }
 ```
+
+The dialogue UI is a **direct consumer**, so the adapter exposes **local events** (see [events.md](../architecture/events.md)). A cross-cutting listener (achievements, analytics) can subscribe to the same events or, if it must stay decoupled, the game can republish a bus event where needed.
 
 Responsibilities of the adapter:
 - Compile/load the story.

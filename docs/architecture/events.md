@@ -2,6 +2,8 @@
 
 Two channels, for two different jobs. Use the right one.
 
+> **Why a hand-written bus is acceptable here.** A typed, ~40-line `EventBus` is one of the small glue layers this architecture builds deliberately (see [principles.md §4](../principles.md#4-use-commodity-tools-for-commodity-problems)). It is *not* the "event library" the [anti-patterns page](../guides/anti-patterns.md) refuses: it has no asset graph, no code generation, and no editor surface — it is a `Dictionary<Type, List<Delegate>>` and nothing more. Prefer local C# events first; use the bus only for cross-cutting signals.
+
 ## Channel 1 — Local events (the default)
 
 A service exposes a normal C# `event` for things **it owns**:
