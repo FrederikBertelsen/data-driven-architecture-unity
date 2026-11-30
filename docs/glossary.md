@@ -19,13 +19,13 @@ One authored asset of a definition type (e.g. the `fireball` ability). Adding on
 A *kind* of behavior (a new effect type, condition, or rule). Adding one is one small class.
 
 **Primitive**
-A small composable piece (an `IEffect`, `ICondition`, `ITargeting`, `ITrigger`, `IModifier`). Definitions are built by combining primitives.
+A small composable piece (an `IEffect`, `ICondition`, `ITargeting`, `ITrigger`, `StatModifier`). Definitions are built by combining primitives.
 
 **`IEffect`**
 The extension point for effects: `void Apply(IEffectContext ctx)`. One small class per *kind* of effect.
 
 **`IEffectContext`**
-The surface an effect acts through (`DealDamage`, `ApplyStatus`, `Push`, `Target`). Keeps effects decoupled from concrete game state.
+The surface an effect acts through (`DealDamage`, `ApplyStatus`, `RemoveStatus`, `HasStatus`, `HasTag`, `GetStat`, `Push`, `Target`). Keeps effects decoupled from concrete game state. Spatial effects (`MoveTo`, `Knockback`) come from the grid kit's context extension.
 
 **`ITarget`**
 A marker interface for anything an effect can act on. Concrete targets implement it.
@@ -121,6 +121,23 @@ An `IDisposable` returned by `Claim`/`ClaimOverride`. Disposing it releases exac
 
 **`DisableHandle`**
 An `IDisposable` returned by `Disable`. Refcounted: nested disables are counted, so releasing one does not re-enable while another is active.
+
+## Kits & game shape
+
+**Game shape**
+A game's configuration on the five axes (time, space, actors, persistence, sim/present split). See [game-shapes.md](architecture/game-shapes.md).
+
+**Kit**
+A composable building block for the state, time, or space layer (grid, stats, effects, random, …). Six foundation kits define the grid target; optional kits are added per genre. See [kits/README.md](kits/README.md).
+
+**Sim**
+The Unity-free simulation in `Game.Core` — rules, state, and resolution. Contrasted with presentation.
+
+**Bridge**
+A small `Game.Runtime` adapter that connects a Unity surface to the sim (e.g. reading a Tilemap into the Core grid).
+
+**View**
+A `Game.Runtime` `MonoBehaviour` that renders a sim object (e.g. `UnitView` for a `Unit`).
 
 ## Tooling
 

@@ -60,7 +60,11 @@ public interface IEffectContext
 {
     ITarget Target { get; }
     void DealDamage(int amount);
-    void ApplyStatus(string statusId, int duration);
+    void ApplyStatus(StatusId statusId, int stacks, int duration);
+    void RemoveStatus(StatusId statusId);
+    bool HasStatus(StatusId statusId);
+    bool HasTag(StatusTag tag);
+    int  GetStat(StatId statId);
     void Push(ITarget target, int distance);
 }
 
@@ -73,8 +77,8 @@ The other primitives follow the same shape — each is a one-method interface im
 public interface ICondition { bool IsMet(IEffectContext ctx); }
 public interface ITargeting { ITarget Resolve(IEffectContext ctx); }
 public interface ITrigger   { }   // marker; dispatched by concrete trigger type
-public interface IModifier  { void Apply(IStatBlock stats); }
-public interface IStatBlock { int Get(string statId); void Add(string statId, int amount); }
+// Stat changes are not an interface here — they are the StatModifier/StatBlock
+// model in appendix/core-types.md (see kits/stats-and-modifiers.md).
 ```
 
 > **Area abilities need multiple targets.** `ITargeting.Resolve` returns a single `ITarget` above for
@@ -95,17 +99,17 @@ public sealed class DamageEffect : IEffect
 [Serializable]
 public sealed class ApplyStatusEffect : IEffect
 {
-    public StatusDefinition Status;   // a data asset → this effect lives in Game.Data
+    public StatusDefinition Status;   // a data asset (Game.Data); StatusDefinition.StatusId is a StatusId
     public int Duration;
-    public void Apply(IEffectContext ctx) => ctx.ApplyStatus(Status.Id, Duration);
+    public void Apply(IEffectContext ctx) => ctx.ApplyStatus(Status.StatusId, 1, Duration);
 }
 ```
 
 Now content is composition, not inheritance:
 
 ```
-Fireball    → [ Damage(30), ApplyStatus(Burn, 2) ]
-IceLance    → [ Damage(20), ApplyStatus(Chill, 3) ]
+Fireball    → [ Damage(30), ApplyStatus(Burn, 1, 2) ]
+IceLance    → [ Damage(20), ApplyStatus(Chill, 1, 3) ]
 ChainLight  → [ Damage(15), JumpToNearest(3) ]
 ```
 
@@ -136,13 +140,13 @@ engine change.
 
 Most content-heavy games need a small set of these categories. Define them once in `Game.Core` and let content combine them:
 
-| Category | Interface | Examples |
+| Category | Type | Examples |
 |---|---|---|
 | Effect | `IEffect` | damage, heal, apply status, spawn, move |
 | Condition | `ICondition` | has resource, is in state, target has tag |
 | Targeting | `ITargeting` | self, nearest enemy, area, all allies |
-| Trigger | `ITrigger` | on cast, on hit, on turn start, on kill |
-| Modifier | `IModifier` | flat / additive / multiplicative stat changes |
+| Trigger | `ITrigger` | on cast, on hit, on actor start, on kill |
+| Modifier | `StatModifier` | flat / additive / multiplicative stat changes |
 
 Keep each primitive **small and single-purpose**. A "Fireball" is never a class; it is a list.
 
@@ -162,21 +166,16 @@ void Fire(AbilityDefinition def, IEffectContext ctx)
 }
 ```
 
-A trigger is a marker type; the ability system has one dispatch path per trigger *kind* (`OnCast`, `OnHit`, `OnTurnStart`, …) and calls `Fire` from whichever path matches `def.Trigger`.
+A trigger is a marker type; the ability system has one dispatch path per trigger *kind* (`OnCast`, `OnHit`, `ActorStart`, `RoundEnd`, …) and calls `Fire` from whichever path matches `def.Trigger`.
 
-`IModifier` applies to a stat block when a buff/debuff is added, and `IStatBlock` is the thing it mutates:
+A stat change is a `StatModifier` (see [appendix/core-types.md](../appendix/core-types.md) and [kits/stats-and-modifiers.md](../kits/stats-and-modifiers.md)), added to a `StatBlock` with a `Source` so it can be removed when its origin goes away:
 
 ```csharp
-[Serializable]
-public sealed class FlatStatModifier : IModifier
-{
-    public string StatId;
-    public int Amount;
-    public void Apply(IStatBlock stats) => stats.Add(StatId, Amount);
-}
-
-// usage
-new FlatStatModifier { StatId = "attack", Amount = 5 }.Apply(stats);   // stats : IStatBlock
+stats.AddModifier(new StatModifier(
+    stat:  new StatId("attack"),
+    op:    StatOp.Flat,
+    value: 5,
+    source: thisStatusInstance));   // removed via StatBlock.RemoveBySource when the status expires
 ```
 
 ## Core vs Data placement for primitives

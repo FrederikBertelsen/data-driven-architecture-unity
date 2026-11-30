@@ -1,0 +1,96 @@
+# Kit — Units & registry
+
+"Things on tiles": a runtime unit with stats, statuses, and a position — and a registry that answers "who exists, where, and on which side."
+
+## Why
+
+The architecture has definitions→instances, but no concrete runtime *unit*, and nothing that tracks who exists. This generalizes the game-specific unit of a tactics game and removes its baked-in assumptions.
+
+## The split that matters
+
+| | **`Unit`** (sim) | **`UnitView`** (presentation) |
+|---|---|---|
+| Where | `Game.Core` — plain C# | `Game.Runtime` — `MonoBehaviour` |
+| Owns | id, stats, statuses, position, faction | sprite, animation, prefab |
+| Truth | **the sim is the source of truth** | renders what the sim says |
+
+Units are **never MonoBehaviours**; the scene is a *view* of the registry, not the registry itself.
+
+## Architecture
+
+### `Game.Core`
+
+```csharp
+public readonly struct UnitId { public readonly int Value; }     // stable identity
+public readonly struct FactionId { public readonly string Value; }
+public readonly struct UnitDefinitionRef { public readonly string Value; }   // stable id of a UnitDefinition asset
+
+public sealed class Unit
+{
+    public UnitId Id;
+    public UnitDefinitionRef Definition;   // reference to a UnitDefinition asset (Game.Data)
+    public FactionId Faction;
+    public Coord Position { get; internal set; }   // mutated by UnitRegistry only
+    public StatBlock Stats;           // stats-and-modifiers
+    public StatusContainer Statuses;  // effects-and-statuses
+    public bool IsAlive;
+    public List<UnitId> Attachments;  // parts/modules/equipment (optional)
+}
+
+public sealed class UnitRegistry
+{
+    public Unit Spawn(UnitDefinitionRef def, FactionId faction, Coord at);   // create + place
+    public void Despawn(UnitId id);                                          // remove + clear occupancy
+    public bool TryMove(UnitId id, Coord to);                                // move + update occupancy
+    public Unit Get(UnitId id);
+    public Unit At(Coord c);                       // via the occupancy index
+    public IEnumerable<Unit> AliveOf(FactionId faction);
+    public IEnumerable<Unit> All();
+}
+```
+
+**The registry is the single authority for position.** It owns the `GridMap` + `OccupancyGrid` ([grid-and-spatial.md](grid-and-spatial.md)); `Unit.Position` changes only through `Spawn`/`TryMove`/`Despawn` — never mutate a unit's position directly.
+
+### `Game.Data`
+
+- `UnitDefinition` (SO): name, base stats, abilities, sprite, tags, default faction.
+- `FactionDefinition` (SO, optional): player/enemy/neutral or arbitrary sides.
+- `PartDefinition` / `ModuleDefinition` (SO, optional): attachable pieces.
+
+### `Game.Runtime`
+
+- `UnitView` — subscribes to `UnitSpawned` / `UnitMoved` / `UnitDamaged` / `UnitDied` and updates a sprite/prefab. **One-way.**
+
+## Composition
+
+- `StatBlock` ([stats-and-modifiers.md](stats-and-modifiers.md)), `StatusContainer` ([effects-and-statuses.md](effects-and-statuses.md)), and `Position` ([grid-and-spatial.md](grid-and-spatial.md)) all live on the unit.
+- **Abilities** are the composition primitives from the [content model](../architecture/content-model.md), attached via the definition.
+- **Containers** ([containers.md](containers.md)) and **resource pools** ([resources.md](resources.md)) attach to a unit (keyed by `UnitId`) when those kits are adopted — they are not fields on `Unit` itself.
+- **Turn manager** ([turn-and-phase.md](turn-and-phase.md)) iterates the registry; **targeting** resolves to units; **effects** act via `IEffectContext`.
+
+## Lifecycle & identity
+
+- **Stable `UnitId`** — used by RNG streams, events, turn order, and save. Assigned by `UnitRegistry.Spawn`, never reused.
+- Spawn (`UnitRegistry.Spawn`) → `UnitSpawned`; death → `UnitDied`; despawn (`UnitRegistry.Despawn`) — these are **bus events** ([events.md](../architecture/events.md)); the sim event log is separate ([turn-and-phase.md](turn-and-phase.md)).
+- **Registry iteration order is stable** (insertion/id order) — determinism.
+- **Factions are data** — not baked into grid cells.
+
+## Determinism
+
+`UnitId` is stable and never reused. The registry iterates in insertion/id order, so any system that walks units (turn order, targeting, spawning) is reproducible.
+
+## Not
+
+- **Not an ECS.** Fine for tens to low hundreds of units; thousands → **DOTS** (see [game-shapes.md](../architecture/game-shapes.md#shapes-this-architecture-does-not-take)).
+- **Not MonoBehaviours for sim units** — the view is separate.
+- **Not one class per unit type** — `UnitDefinition` + composition.
+- **Not the scene as the source of truth** — the registry is.
+
+## Test list
+
+- Spawn/despawn updates the registry; `At(coord)` reflects occupancy.
+- `TryMove` updates the unit's position + the occupancy index, and rejects blocked or occupied targets.
+- `AliveOf(faction)` filters correctly.
+- Death removes from `AliveOf` and fires `UnitDied`.
+- Stable iteration order across calls.
+- Attachments (parts) contribute their stats/abilities.

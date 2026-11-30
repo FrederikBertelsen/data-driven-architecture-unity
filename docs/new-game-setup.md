@@ -2,6 +2,8 @@
 
 Follow this from top to bottom when starting a new project. By the end you will have a consistent project skeleton with enforced layers, a content pipeline, one working content type end-to-end, and validation.
 
+Before step 1, settle the game's [shape](architecture/game-shapes.md), write the [GDD](onboarding/game-design-doc.md), and generate the [agent setup](onboarding/agent-setup.md) — and read [kits/README.md](kits/README.md) for the building blocks this project will adopt.
+
 Each step lists **why** so you can adapt it.
 
 ---

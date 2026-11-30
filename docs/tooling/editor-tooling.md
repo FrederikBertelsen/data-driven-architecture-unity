@@ -89,6 +89,33 @@ Shared types used here (`AbilityDefinition`, `IEffect`, `ContentCatalog`) are de
 
 Do **not** reimplement a table grid. If you want a table view, put `[TableList]` on a list, or use a generic SO browser asset.
 
+## Editors per kit
+
+Most kits need **no custom editor** — attributes + the generic studio cover them. Only content that isn't a flat list needs a specialized surface, and it stays lean:
+
+| Kit | Editor |
+|---|---|
+| definitions (stats, items, units, abilities, statuses, resources, containers) | **attributes + the generic studio** |
+| [grid-and-spatial](../kits/grid-and-spatial.md) | **author in the Unity Tilemap**; a Runtime adapter reads it at load — no painter |
+| [generation](../kits/generation.md) | a `[TableList]` of steps + a **"Generate preview"** button |
+| [spawners-and-waves](../kits/spawners-and-waves.md) | a list with inline rows — no timeline |
+| [progression](../kits/progression.md) | a list with prerequisite dropdowns — **no graph editor** |
+| [effects-and-statuses](../kits/effects-and-statuses.md) | the polymorphic drawer + a text summary |
+
+Preview tooling (see [designer-preview.md](designer-preview.md)) is the other half: it lets a designer *see* what the data produces.
+
+## Keep editors lean
+
+Custom editor windows are the **highest-bug-surface area** — especially for LLM-authored code (Undo, `SerializedObject`, multi-object, prefab overrides, layout, edge cases). So:
+
+- **Unity-native authoring first** — Tilemap, prefabs, scenes. Custom painters last.
+- **Declarative attributes over imperative editors** — Tri-Inspector attributes are tiny and the library renders them.
+- **One generic studio**, not N bespoke windows.
+- **Prefer commands that compute and show** (preview) over interactive editors. Bake to an asset **only for the headless/test path**, never during Play.
+- **No Play-mode asset baking** — read authoring surfaces (e.g. the Tilemap) into memory at load (see the [grid kit](../kits/grid-and-spatial.md)); never write assets during Play.
+- **No graph editors** — a flat list with dropdowns beats a graph for most content.
+- **Custom windows only where nothing native exists**, and keep them to a list + a button.
+
 ## Property drawers for polymorphic data
 
 `[SerializeReference]` lists (effects, conditions) need a type picker so each element chooses a concrete type and edits inline. Extend Tri-Inspector's model for this rather than writing a one-off. The snippet below is the **2.0 / UI-Toolkit** API; on the **1.x / IMGUI** line, write an ordinary Unity `[CustomPropertyDrawer(typeof(IEffect), true)]` instead — the goal (a type dropdown + inline concrete fields) is the same.

@@ -56,18 +56,19 @@ Fireball (AbilityDefinition asset)
   Trigger:    OnCast
   Target:     NearestEnemy
   Conditions: HasMana(10)
-  Effects:    SpawnProjectile(prefab), Damage(30), ApplyStatus(Burn, 2)
+  Effects:    SpawnProjectile(prefab), Damage(30), ApplyStatus(Burn, 1, 2)
 ```
 
 Make a new ability by copying the asset and changing the list. Add a new *effect type* by writing one class. Both `Damage` and `ApplyStatus` work for every ability forever.
 
 ## 4. Use commodity tools for commodity problems
 
-The project builds **three kinds of thing**, all small and bounded:
+The project builds **four kinds of thing**, all small and bounded:
 
 1. The **content model** (definitions, effects, IDs, catalog).
 2. The **authoring tools** (editor windows, drawers, importers, validators).
 3. A few **thin glue layers** where no good tool exists and the layer is genuinely small: the event bus, the save layer, the input claim stack, the logging wrapper.
+4. The **foundation kits** ([kits](kits/README.md)) — the grid/stats/effects/random/turn/units building blocks that define the grid target (plus optional kits per genre).
 
 Everything else uses an established tool:
 
@@ -106,6 +107,10 @@ Reflection makes dependencies invisible, failures arrive at runtime instead of c
 - There is more explicit wiring code than in a reflection-based framework. This is intentional.
 - Adding a new *mechanic* is one small class (plus a property drawer if it needs custom inspector UX). Adding *content* touches zero.
 - Some decisions (e.g. the exact scope tree) must be made up front, because they are hardcoded rather than discovered.
+
+## Kits & game shape
+
+The core is genre-agnostic; a game's *shape* (time, space, state) is chosen, not baked in. The state, time, and space layers a genre needs come from [kits](kits/README.md) — the six **foundation** kits for a grid game, plus optional ones — see [game-shapes.md](architecture/game-shapes.md), which also lists the shapes this architecture does **not** take (thousands of entities → DOTS; multiplayer; physics).
 
 ## When to break these rules
 
