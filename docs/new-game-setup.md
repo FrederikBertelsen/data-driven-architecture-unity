@@ -67,13 +67,13 @@ Assets/
       Types/  Effects/  Registries/  Config/
     Runtime/             ← assembly: Game.Runtime
     Editor/              ← assembly: Game.Editor
-  Content/               ← authored .asset files (SOs, ink). No code.
+  Content/               ← authored assets (definition SOs, ink, data). No code.
   Art/  Audio/  Scenes/  Prefabs/  Settings/
   Plugins/               ← native plugins / DLLs (Unity special folder)
   ThirdParty/            ← vendored source/assets from .unitypackage / Asset Store
   Tests/
     EditMode/            ← assembly: Game.Tests.EditMode   (must live under Assets/)
-    PlayMode/            ← assembly: Game.Tests.PlayMode
+    PlayMode/            ← assembly: Game.Tests.PlayMode            (must live under Assets/)
 
 Tests/                   ← OUTSIDE Assets/ (Unity ignores it — no asmdef, no import)
   Core.Tests/            ← standalone NUnit .csproj (no Unity)

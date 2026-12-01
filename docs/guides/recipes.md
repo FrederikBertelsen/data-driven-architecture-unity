@@ -158,7 +158,7 @@ public event Action<Item> ItemAdded;
 ItemAdded?.Invoke(item);
 ```
 
-3. **Bus event** — define a struct in `Game.Definitions`/`Game.Core` events folder:
+3. **Bus event** — define a struct in `Game.Core` (or `Game.Runtime` if it references Unity) events folder:
 
 ```csharp
 public readonly struct ItemPickedUp { public readonly string ItemId; }

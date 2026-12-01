@@ -82,7 +82,8 @@ Assets/
       Importers/                .ink and data importers
       Validation/               validators, build gate
 
-  Content/                      authored `.asset` files only (Abilities/ Units/ Parts/ …)
+  Content/                      authored assets: definition `.asset`, `.ink`, data
+                                (Abilities/ Npcs/ Items/ Dialog/ …)
   Art/  Audio/  Scenes/  Prefabs/  Settings/
 
   Plugins/                      native plugins / DLLs (Unity special folder)
@@ -96,7 +97,7 @@ Tests/                          ← OUTSIDE Assets/ (Unity ignores it)
   Core.Tests/                   standalone Core.Tests.csproj (not an asmdef)
 ```
 
-The top level is **kinds of building block**, consistently: `Code/`, `Content/`, `Art/`, `Audio/`, `Scenes/`, `Prefabs/`, `Settings/`. Third-party code arrives as UPM packages under `Packages/` (outside `Assets/`); an Asset Store / `.unitypackage` drop goes to `Assets/ThirdParty/<Name>/`, native plugins/DLLs to `Plugins/`. `Assets/Settings/` holds authored settings assets; `ProjectSettings/` (outside `Assets/`) is Unity's own config.
+The top level is **kinds of building block**, consistently: the project's own `Code/`, `Content/`, `Art/`, `Audio/`, `Scenes/`, `Prefabs/`, `Settings/`, plus `Tests/`, `Plugins/`, and `ThirdParty/`. Third-party code arrives as UPM packages under `Packages/` (outside `Assets/`); an Asset Store / `.unitypackage` drop goes to `Assets/ThirdParty/<Name>/`, native plugins/DLLs to `Plugins/`. `Assets/Settings/` holds authored settings assets; `ProjectSettings/` (outside `Assets/`) is Unity's own config.
 
 > **Test placement rule:** EditMode/PlayMode are **asmdefs → under `Assets/Tests/`**; the standalone
 > `Core.Tests` **.csproj → outside `Assets/`** (no asmdef, so Unity must not import its `.cs`). See
@@ -130,7 +131,7 @@ The top level is **kinds of building block**, consistently: `Code/`, `Content/`,
 |---|---|---|
 | Definition SO class | `<Thing>Definition` in `Code/Definitions/Types/` | `AbilityDefinition`, `NpcDefinition` |
 | Definition asset | `<thing>_<variant>` in `Content/<Type>/` | `Content/Abilities/ability_fireball.asset` |
-| Content-model code | `Code/Core/ContentModel/` | `IEffect`, `ContentModel/Effects/DamageEffect` |
+| Content-model code | `Code/Core/ContentModel/` | `IEffect`, `DamageEffect` (in `Effects/`) |
 | Stable ID | lowercase, snake or kebab | `fireball`, `goblin_chief` |
 | Effect / condition type | `<Verb><Noun>Effect` | `DamageEffect`, `ApplyStatusEffect` |
 | Service | `<Thing>Service` | `AudioService`, `SaveService` |

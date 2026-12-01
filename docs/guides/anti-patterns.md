@@ -34,7 +34,7 @@ State on an asset diverges between editor and build. State belongs on plain-C# i
 Keys, paths, and IDs resolved by string with no validation, patched by fuzzy matching. Use stable IDs + a validated registry.
 
 ### Loading content by path
-`Resources.Load("Abilities/fireball")`, `Resources.LoadAll`. Use a catalog + registries, and Addressables for heavy assets.
+`Resources.Load("GameContent/Abilities/fireball")`, `Resources.LoadAll`. Use a catalog + registries, and Addressables for heavy assets.
 
 ### A `static` global service
 Event bus, input, audio as statics: hidden coupling, untestable, ordering you cannot see. Inject instances.
