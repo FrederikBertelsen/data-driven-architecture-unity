@@ -232,7 +232,7 @@ At runtime, IDs resolve through a **registry**:
 var ability = catalog.AbilitiesById.Get("fireball");   // by stable ID
 ```
 
-Never load content by path (`Resources.Load("Data/Abilities/fireball")`). See [content-loading.md](content-loading.md).
+Never load content by path (`Resources.Load("Content/Abilities/fireball")`). See [content-loading.md](content-loading.md).
 
 ## Registries and the catalog
 

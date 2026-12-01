@@ -34,7 +34,7 @@ Only put something in `Game.Core` if it is genuinely engine-agnostic. When in do
 
 ### `Game.Definitions` — definitions
 
-ScriptableObject definitions and the polymorphic primitives that reference assets (`[SerializeReference]` types). Definition classes live in `Code/Definitions/Types/`; asset-referencing primitives (a `Sprite`, another definition — e.g. `ApplyStatusEffect`) in `Code/Definitions/Effects/`. Engine-agnostic primitives (e.g. `DamageEffect`) live in `Game.Core` instead. This layer *uses* `Game.Core` types but adds Unity serialization.
+ScriptableObject definitions and the polymorphic primitives that reference assets (`[SerializeReference]` types). Definition classes live in `Code/Definitions/Types/`; asset-referencing primitives (a `Sprite`, another definition — e.g. `ApplyStatusEffect`) in `Code/Definitions/Effects/`. Engine-agnostic primitives (e.g. `DamageEffect`) live in `Code/Core/ContentModel/` instead. This layer *uses* `Game.Core` types but adds Unity serialization.
 
 Definitions are **immutable at runtime**. They describe *what something is*, never *what is happening*.
 

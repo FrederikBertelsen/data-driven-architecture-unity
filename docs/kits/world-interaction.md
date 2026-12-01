@@ -66,7 +66,7 @@ public interface IWorldEventContextFactory          // built per dispatch from t
     IWorldEventContext Create(UnitId actor, WorldEventRef e, Coord cell, ITarget target);  // target may be null
 }
 
-// Core views of Data assets. `WorldEventDefinition` (Game.Definitions) implements both, so Core never
+// Core views of definition assets. `WorldEventDefinition` (Game.Definitions) implements both, so Core never
 // references a ScriptableObject or a Unity attribute — the rule GeneratorDefinition → IGenerationStep
 // follows too.
 public interface IWorldEventPage
