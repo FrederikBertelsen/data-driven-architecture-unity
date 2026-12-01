@@ -30,6 +30,7 @@ public static class Neighbours
     public static readonly (int dx, int dy)[] Four;
     public static readonly (int dx, int dy)[] Eight;
     public static bool InBounds(Coord c, int width, int height);   // (uint)X < width && (uint)Y < height
+    public static Coord Step(Coord c, Direction d);                // c + the direction's (dx, dy)
 }
 
 public interface IGridSpace          // the minimal seam everything spatial depends on (terrain + blocking)
@@ -144,7 +145,7 @@ Keep an **optional build/CI bake** (Tilemap → `MapDefinition`) **only for head
 
 ## Test list
 
-- Grid: bounds, indexers, occupancy place/move/remove.
+- Grid: bounds, indexers, occupancy place/move/remove; `Neighbours.Step` offsets each direction.
 - Path: straight, diagonal, around a blocker, unreachable, blocked-but-interactable → path adjacent, corner-to-corner, never revisits a tile.
 - Range: `0`, `1`, `2`, blocked excluded, `flying` reaches behind blockers, corner origin, no duplicates, origin excluded.
 - LOS: clear (h/v/diagonal), blocked, adjacent, grazing.

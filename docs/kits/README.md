@@ -5,7 +5,7 @@
 ## The rules
 
 1. **The grid target has a foundation.** The **content model + core** ([content-model](../architecture/content-model.md), [runtime-composition](../architecture/runtime-composition.md), [systems](../systems/)) are reusable for any game. A **2D grid game** adds the six **foundation** kits below. A game that uses only the core is *content-model only* — see [game-shapes.md](../architecture/game-shapes.md).
-2. **Kits compose; adopt what you use.** Foundation kits reference each other and are adopted together. **Optional** kits may build on the foundation and on each other (e.g. progression references resources/containers; spawners use generation tables; world-interaction references units/grid/objectives) — each kit page notes its dependencies. Where a kit references another's type, it's a plain type (`Coord`, `ItemId`, `ResourceId`) you can reuse.
+2. **Kits compose; adopt what you use.** Foundation kits reference each other and are adopted together. **Optional** kits may build on the foundation and on each other (e.g. progression references resources/containers; spawners use generation tables; world-interaction references units/grid/turn/objectives) — each kit page notes its dependencies. Where a kit references another's type, it's a plain type (`Coord`, `ItemId`, `ResourceId`) you can reuse.
 3. **Thin.** A kit is a handful of `Game.Core` interfaces plus whatever `Game.Data`/`Game.Runtime` it needs — **never a framework**.
 4. **Layered.** Every kit splits the same way as the rest of the architecture:
    - **`Game.Core`** — pure C#, no Unity, deterministic, testable headless.

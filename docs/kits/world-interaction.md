@@ -66,21 +66,21 @@ public interface IWorldEventContextFactory          // built per dispatch from t
     IWorldEventContext Create(UnitId actor, WorldEventRef e, Coord cell, ITarget target);  // target may be null
 }
 
-// Core view of a Data asset. `WorldEventDefinition` (Game.Data) implements it, so Core never
-// references a ScriptableObject — the same rule as GeneratorDefinition → IGenerationStep.
+// Core views of Data assets. `WorldEventDefinition` (Game.Data) implements both, so Core never
+// references a ScriptableObject or a Unity attribute — the rule GeneratorDefinition → IGenerationStep
+// follows too.
+public interface IWorldEventPage
+{
+    ITrigger Trigger { get; }
+    IReadOnlyList<ICondition> Conditions { get; }
+    IReadOnlyList<IEffect> Actions { get; }
+    bool Once { get; }
+}
+
 public interface IWorldEventDefinition
 {
     WorldEventRef Id { get; }
-    IReadOnlyList<WorldEventPage> Pages { get; }
-}
-
-[Serializable]
-public sealed class WorldEventPage                    // Core: the asset serialises this type
-{
-    [SerializeReference] public ITrigger Trigger;
-    [SerializeReference] public List<ICondition> Conditions = new();
-    [SerializeReference] public List<IEffect>     Actions    = new();
-    public bool Once;
+    IReadOnlyList<IWorldEventPage> Pages { get; }
 }
 
 public enum WorldIntentKind { Dialog, Audio, Encounter, Shop }
@@ -134,7 +134,7 @@ Reusing `ICondition` / `IEffect` means a world page can apply a combat effect (`
 **Step order** (one documented order):
 
 1. `MoveCommand`: face `Dir`; compute the target cell. If it is out of bounds, blocked, or occupied, fire `OnTouch` (do **not** move). Otherwise `UnitRegistry.TryMove`, then fire `OnExit` at the old cell and `OnEnter` at the new one.
-2. `InteractCommand`: target the cell in front (`Position + Facing`); fire `OnInteract` with the `IInteractable`/occupant there.
+2. `InteractCommand`: target the cell in front (`Neighbours.Step(Position, Facing)`, [grid kit](grid-and-spatial.md)); fire `OnInteract` with the `IInteractable`/occupant there.
 3. Fire the registered `EveryStep` events, in index order, for the step's actor — each page's conditions gate it.
 
 For `OnTouch` and `OnInteract`, `Target` is the `IInteractable`/occupant involved — an NPC `Unit` that implements `IInteractable` is the common case — or `null` when the trigger has none.
@@ -144,17 +144,35 @@ Events at one cell run in registration order; within an event, pages run in list
 ### `Game.Data` — the content
 
 ```csharp
+[Serializable]
+public sealed class WorldEventPage : IWorldEventPage     // Game.Data: the asset serialises this
+{
+    [SerializeReference] public ITrigger Trigger;
+    [SerializeReference] public List<ICondition> Conditions = new();
+    [SerializeReference] public List<IEffect>     Actions    = new();
+    public bool Once;
+
+    ITrigger IWorldEventPage.Trigger => Trigger;
+    IReadOnlyList<ICondition> IWorldEventPage.Conditions => Conditions;
+    IReadOnlyList<IEffect> IWorldEventPage.Actions => Actions;
+    bool IWorldEventPage.Once => Once;
+}
+
 public sealed class WorldEventDefinition : ScriptableObject, IDefinition, IWorldEventDefinition
 {
     public string Id;
-    public List<WorldEventPage> Pages = new();       // WorldEventPage is Core; the asset stores the list
+    public List<WorldEventPage> Pages = new();
+
+    private List<IWorldEventPage> _pages = new();
+    private void OnEnable() => _pages = Pages.ConvertAll(p => (IWorldEventPage)p);  // project once
+
     string IDefinition.Id => Id;
     WorldEventRef IWorldEventDefinition.Id => new WorldEventRef(Id);
-    IReadOnlyList<WorldEventPage> IWorldEventDefinition.Pages => Pages;
+    IReadOnlyList<IWorldEventPage> IWorldEventDefinition.Pages => _pages;
 }
 ```
 
-A page is *trigger + conditions + effects*. There is no event-command list and no per-page script; variety comes from composing the same primitives used everywhere else. Placement (which cell or unit an event lives on) is authored in the scene, not baked into the asset.
+A page is *trigger + conditions + effects*. `[SerializeReference]` and the asset live in `Game.Data`; Core only sees `IWorldEventPage`. There is no event-command list and no per-page script; variety comes from composing the same primitives used everywhere else. Placement (which cell or unit an event lives on) is authored in the scene, not baked into the asset.
 
 ### `Game.Runtime` — the bridge
 
@@ -167,10 +185,10 @@ A page is *trigger + conditions + effects*. There is no event-command list and n
 
 - **Grid & units** — cells, passability, and occupancy come from [grid-and-spatial.md](grid-and-spatial.md); movement goes through [`UnitRegistry`](units.md) (`TryMove`/`Face`). Trigger detection reads cells and occupancy — **never** Unity colliders.
 - **Effects, conditions, triggers** — reused as-is. World-only effects and conditions implement `IEffect`/`ICondition` and cast `ctx` to `IWorldEventContext`.
-- **Flags & objectives** — `GetFlag`/`SetFlag`/`AddCounter` back onto `FlagStore` ([objectives.md](objectives.md)); `AdvanceObjective` onto `ObjectiveTracker`. Ink writes flags too, so a conversation can open a door.
+- **Flags & objectives** — the context's `GetFlag`/`SetFlag`/`AddCounter` are backed by `FlagStore` (`GetFlag`/`SetFlag`/`Add`, [objectives.md](objectives.md)); objectives by `ObjectiveTracker.Advance` (add an `AdvanceObjective(ObjectiveId, int)` context method when the objectives kit is adopted). Ink writes flags too, so a conversation can open a door.
 - **Containers & resources** — when those kits are adopted, add `HasItem`/`GiveItem`/`ConsumeItem` and `TrySpend` as one-line context methods. Chests, shops, and costs reuse the same `ItemId`/`Cost` types.
-- **Dialog** — a `ShowDialog` intent carries a line/knot id; `DialogService` runs Ink and the text is resolved by the Unity Localization package. No dialogue text in the event asset. See [systems/dialog.md](../systems/dialog.md).
-- **Turn & battle** — `MoveCommand`/`InteractCommand` reuse the foundation `ICommand` marker ([turn-and-phase.md](turn-and-phase.md)); `StartEncounter` queues a battle transition, the scope pushes the battle scope, and the map resumes afterwards.
+- **Dialog** — a `ShowDialog` intent carries a dialog id; the `WorldEventRunner` resolves it through the catalog to an `InkFile` (and an optional knot) and calls `DialogService.Run` (an overload that starts at that knot). Text is resolved by the Unity Localization package; no dialogue text in the event asset. See [systems/dialog.md](../systems/dialog.md).
+- **Turn & battle** — `MoveCommand`/`InteractCommand` reuse the foundation `ICommand` marker ([turn-and-phase.md](turn-and-phase.md)); only one system consumes a given command — the world system owns these two, `TurnManager` owns battle commands (`Attack`, `EndTurn`, …). `StartEncounter` queues a battle transition, the scope pushes the battle scope, and the map resumes afterwards.
 - **Input** — the input system ([systems/input.md](../systems/input.md)) produces `MoveCommand`/`InteractCommand`; the world system consumes them. Commands are sim inputs, so replay stays command-driven.
 - **Save** — `WorldEventState` owns `Once`/page state; flags, containers, objectives, and Ink save their own sections. See [systems/save.md](../systems/save.md).
 - **Events vs the bus** — the sim's output is `WorldEventResult`, the world analogue of `SimEvent`. The [EventBus](../architecture/events.md) stays for cross-cutting signals (`WorldEventCompleted` for UI, achievements, analytics). A system translates one to the other.

@@ -30,7 +30,7 @@ This architecture targets **2D grid-based games**: `Space = grid`, `Time = turn 
 
 ## Genre-fit matrix
 
-The foundation is assumed for the grid rows. The two marked **content-model only** use the core without the grid foundation. Dependencies resolve per [rule 2](../kits/README.md#the-rules): selecting an optional kit brings its noted dependencies (e.g. progression → resources/containers; spawners → generation; world-interaction → units/grid/objectives).
+The foundation is assumed for the grid rows. The two marked **content-model only** use the core without the grid foundation. Dependencies resolve per [rule 2](../kits/README.md#the-rules): selecting an optional kit brings its noted dependencies (e.g. progression → resources/containers; spawners → generation; world-interaction → units/grid/turn/objectives).
 
 | Genre | Foundation + these kits | Fit today |
 |---|---|---|

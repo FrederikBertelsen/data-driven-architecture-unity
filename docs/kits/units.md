@@ -11,7 +11,7 @@ The architecture has definitions→instances, but no concrete runtime *unit*, an
 | | **`Unit`** (sim) | **`UnitView`** (presentation) |
 |---|---|---|
 | Where | `Game.Core` — plain C# | `Game.Runtime` — `MonoBehaviour` |
-| Owns | id, stats, statuses, position, faction | sprite, animation, prefab |
+| Owns | id, stats, statuses, position, facing, faction | sprite, animation, prefab |
 | Truth | **the sim is the source of truth** | renders what the sim says |
 
 Units are **never MonoBehaviours**; the scene is a *view* of the registry, not the registry itself.
@@ -61,11 +61,11 @@ public sealed class UnitRegistry
 
 ### `Game.Runtime`
 
-- `UnitView` — subscribes to `UnitSpawned` / `UnitMoved` / `UnitDamaged` / `UnitDied` and updates a sprite/prefab. **One-way.**
+- `UnitView` — subscribes to `UnitSpawned` / `UnitMoved` / `UnitFaced` / `UnitDamaged` / `UnitDied` and updates a sprite/prefab. **One-way.**
 
 ## Composition
 
-- `StatBlock` ([stats-and-modifiers.md](stats-and-modifiers.md)), `StatusContainer` ([effects-and-statuses.md](effects-and-statuses.md)), and `Position` ([grid-and-spatial.md](grid-and-spatial.md)) all live on the unit.
+- `StatBlock` ([stats-and-modifiers.md](stats-and-modifiers.md)), `StatusContainer` ([effects-and-statuses.md](effects-and-statuses.md)), and `Position`/`Facing` ([grid-and-spatial.md](grid-and-spatial.md)) all live on the unit.
 - **Abilities** are the composition primitives from the [content model](../architecture/content-model.md), attached via the definition.
 - **Containers** ([containers.md](containers.md)) and **resource pools** ([resources.md](resources.md)) attach to a unit (keyed by `UnitId`) when those kits are adopted — they are not fields on `Unit` itself.
 - **Turn manager** ([turn-and-phase.md](turn-and-phase.md)) iterates the registry; **targeting** resolves to units; **effects** act via `IEffectContext`.
@@ -73,7 +73,7 @@ public sealed class UnitRegistry
 ## Lifecycle & identity
 
 - **Stable `UnitId`** — used by RNG streams, events, turn order, and save. Assigned by `UnitRegistry.Spawn`, never reused.
-- Spawn (`UnitRegistry.Spawn`) → `UnitSpawned`; death → `UnitDied`; despawn (`UnitRegistry.Despawn`) — these are **bus events** ([events.md](../architecture/events.md)); the sim event log is separate ([turn-and-phase.md](turn-and-phase.md)).
+- Spawn (`UnitRegistry.Spawn`) → `UnitSpawned`; move → `UnitMoved`; turn in place (`UnitRegistry.Face`) → `UnitFaced`; death → `UnitDied`; despawn (`UnitRegistry.Despawn`) — these are **bus events** ([events.md](../architecture/events.md)); the sim event log is separate ([turn-and-phase.md](turn-and-phase.md)).
 - **Registry iteration order is stable** (insertion/id order) — determinism.
 - **Factions are data** — not baked into grid cells.
 
