@@ -95,7 +95,7 @@ Most kits need **no custom editor** — attributes + the generic studio cover th
 
 | Kit | Editor |
 |---|---|
-| definitions (stats, items, units, abilities, statuses, resources, containers) | **attributes + the generic studio** |
+| definitions (stats, items, units, abilities, statuses, resources, containers, objectives) | **attributes + the generic studio** |
 | [grid-and-spatial](../kits/grid-and-spatial.md) | **author in the Unity Tilemap**; a Runtime adapter reads it at load — no painter |
 | [generation](../kits/generation.md) | a `[TableList]` of steps + a **"Generate preview"** button |
 | [spawners-and-waves](../kits/spawners-and-waves.md) | a list with inline rows — no timeline |

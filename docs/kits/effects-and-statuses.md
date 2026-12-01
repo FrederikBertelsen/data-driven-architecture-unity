@@ -95,6 +95,7 @@ A stat change is applied by a `StatModifierEffect : IEffect` (with `Source = the
 - A status granting a stat modifier adds a `StatModifier` ([stats-and-modifiers.md](stats-and-modifiers.md)) with `Source = this instance` → removed cleanly on expiry.
 - A status granting a **tag** (`Stunned`, `Burning`) is queried via `ctx.HasTag` / `ICondition` — no boolean soup on the unit.
 - `IEffectContext` exposes `ApplyStatus`, `RemoveStatus`, `HasStatus`, `HasTag`, `GetStat`.
+- **Save** — status instances (`StatusId`, `Source`, `Stacks`, `RemainingTurns`) belong to the service that owns the unit and save in its `ISaveable` section. See [systems/save.md](../systems/save.md).
 
 ## Damage mitigation (a hook, not a system)
 

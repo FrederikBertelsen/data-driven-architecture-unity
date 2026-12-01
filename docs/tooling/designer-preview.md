@@ -22,6 +22,8 @@ Content is data, and data is invisible. Preview tooling is the content author's 
 | [effects-and-statuses](../kits/effects-and-statuses.md) | **plain-English summary** ("on actor start: 2×stacks damage; 3 turns; stacks to 5") + apply-to-dummy |
 | [stats-and-modifiers](../kits/stats-and-modifiers.md) | computed value **+ modifier breakdown** (`base 10 +5 (item) ×1.2 (buff) = 18`) |
 | [spawners-and-waves](../kits/spawners-and-waves.md) | text timeline ("round 1: 5 goblins; round 2: 8…") |
+| [objectives](../kits/objectives.md) | objective list + current progress / flag state |
+| [resources](../kits/resources.md) | pool values and per-turn `Flow` deltas |
 | [progression](../kits/progression.md) | **read-only** outline/list (not an editor) + reachability check |
 | [world-interaction](../kits/world-interaction.md) | a **trigger overlay** (cells → trigger kind) + "simulate one step from (cell, facing)" → which page fires and the queued intents |
 | [turn-and-phase](../kits/turn-and-phase.md) | simulate a round, print the **event log** |

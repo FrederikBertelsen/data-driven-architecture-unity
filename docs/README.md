@@ -15,7 +15,7 @@ A way to structure a Unity game so that:
 ## Reading order
 
 1. **[principles.md](principles.md)** — the mental model everything else derives from. Read first.
-2. **[new-game-setup.md](new-game-setup.md)** — step-by-step setup for a fresh project.
+2. **Start a game** — [onboarding/game-design-doc.md](onboarding/game-design-doc.md) (write the GDD) → [onboarding/agent-setup.md](onboarding/agent-setup.md) (generate the agent setup) → [new-game-setup.md](new-game-setup.md) (the project skeleton).
 3. **Architecture** — the structural decisions:
    - [game-shapes.md](architecture/game-shapes.md) — how genres map onto the architecture (axes, matrix, limits)
    - [assemblies-and-folders.md](architecture/assemblies-and-folders.md)
@@ -47,11 +47,8 @@ A way to structure a Unity game so that:
 7. **Guides** — task-oriented walkthroughs:
    - [recipes.md](guides/recipes.md) — add content, add a mechanic, add a system, add a scope.
    - [anti-patterns.md](guides/anti-patterns.md) — what not to build.
-8. **Onboarding** — start a game with an agent:
-   - [game-design-doc.md](onboarding/game-design-doc.md) — write the GDD (the context)
-   - [agent-setup.md](onboarding/agent-setup.md) — generate a project-tailored agent setup
-9. **[glossary.md](glossary.md)** — shared vocabulary.
-10. **Appendices:**
+8. **[glossary.md](glossary.md)** — shared vocabulary.
+9. **Appendices:**
     - [appendix/core-types.md](appendix/core-types.md) — the canonical signatures of every shared type. Other pages restate types inline for readability; where they disagree, this file wins.
     - [appendix/tooling-research.md](appendix/tooling-research.md) — a background survey of the Unity content-tooling ecosystem, with sources. Throughout, it states the *survey's* opinions and recommendations (naming, folder layout, tooling, source-of-truth, and more); these are not this architecture's rules. Where the survey and the main docs differ, the main docs win.
 

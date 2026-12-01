@@ -57,7 +57,7 @@ public sealed class Container
 - A **unit** ([units.md](units.md)) holds inventory containers.
 - **Effects** ([effects-and-statuses.md](effects-and-statuses.md)) add/remove items: `GiveItemEffect`, `ConsumeItemEffect`.
 - **Conditions** query them: `HasItem(id, qty)`.
-- **Objectives** ([objectives.md](objectives.md)) track counts; **UI** renders stacks; **save** serializes contents.
+- **Objectives** ([objectives.md](objectives.md)) track counts; **UI** renders stacks; **save** serializes contents as an `ISaveable` section (key `"containers"`).
 - **Equipment ties stats + statuses + containers together:** equipping adds a `StatModifier` ([stats-and-modifiers.md](stats-and-modifiers.md)) with `Source = stack.Id` (so two identical items are distinguishable); unequipping removes it by that source.
 
 ## Events

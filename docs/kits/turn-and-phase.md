@@ -32,11 +32,10 @@ The view animates those events, then tells the sim "continue." The sim never wai
 ```csharp
 public enum TurnPhase { RoundStart, ActorStart, ActorAct, ActorEnd, RoundEnd }
 
-public interface ICommand { }                     // a player/AI intent: Move, Attack, EndTurn, …
+public interface ICommand { }                     // a battle intent: Attack, UseItem, EndTurn, …
 
 public enum SimEventKind { Spawned, Moved, Damaged, Died, StatusApplied }
 
-// A flat payload; per-kind factories set the relevant fields (illustrative shape).
 public readonly struct SimEvent                   // one entry in the event log
 {
     public readonly SimEventKind Kind;
@@ -47,6 +46,17 @@ public readonly struct SimEvent                   // one entry in the event log
     public readonly StatusId Status;              // StatusApplied
     public readonly int    Stacks, Duration;      // StatusApplied
     public readonly UnitDefinitionRef Spawned;    // Spawned
+
+    public SimEvent(SimEventKind kind, UnitId actor, UnitId target, Coord from, Coord to, int amount,
+                    StatusId status, int stacks, int duration, UnitDefinitionRef spawned)
+    {
+        Kind = kind; Actor = actor; Target = target; From = from; To = to;
+        Amount = amount; Status = status; Stacks = stacks; Duration = duration; Spawned = spawned;
+    }
+
+    // Per-kind helpers keep call sites readable, e.g.:
+    public static SimEvent Moved(UnitId actor, Coord from, Coord to) =>
+        new(SimEventKind.Moved, actor, default, from, to, 0, default, 0, 0, default);
 }
 
 public readonly struct ActorView
@@ -78,14 +88,14 @@ public sealed class TurnManager
 
 **`SimEvent`** — the sim's ordered output (`SimEventKind`): `Spawned`, `Moved`, `Damaged`, `Died`, `StatusApplied`. The view plays them back; tests assert on them.
 
-**Two vocabularies, deliberately.** The **event log** (`SimEvent`) is the sim's output. The **bus events** ([events.md](../architecture/events.md) — `UnitSpawned`, `UnitMoved`, `UnitFaced`, `UnitDied`, `ItemPickedUp`, `ResourceChanged` from the optional resources kit) are cross-cutting signals systems publish for UI, objectives, and audio. A system translates one to the other (a `Moved` sim event → a `UnitMoved` bus event). The foundation event log stays free of optional-kit types.
+**Two vocabularies, deliberately.** The **event log** (`SimEvent`) is the sim's output. The **bus events** ([events.md](../architecture/events.md) — `UnitSpawned`, `UnitMoved`, `UnitFaced`, `UnitDamaged`, `UnitDied`, `ItemPickedUp`, `ResourceChanged` from the optional resources kit) are cross-cutting signals systems publish for UI, objectives, and audio. A system translates one to the other (a `Moved` sim event → a `UnitMoved` bus event). The foundation event log stays free of optional-kit types.
 
 ## Composition
 
 - **Statuses** ([effects-and-statuses.md](effects-and-statuses.md)) tick on `RoundStart`/`ActorStart`/`ActorEnd`/`RoundEnd` — the turn manager *fires* those phases.
 - **Cooldowns/timers** decrement on the same phases.
 - **AI** decides the `ICommand` for the current actor.
-- **Input** (the input system, [systems/input.md](../systems/input.md)) produces the player's `ICommand` — a player/AI intent (move, attack, end-turn).
+- **Input** (the input system, [systems/input.md](../systems/input.md)) produces the player's battle `ICommand` (`Attack`, `UseItem`, `EndTurn`, …). Map movement/interaction commands belong to the [world-interaction kit](world-interaction.md).
 
 ## Determinism
 

@@ -46,6 +46,7 @@ public readonly struct SpawnPlacement       // → spawners-and-waves
 {
     public readonly UnitDefinitionRef Unit;  // units.md
     public readonly Coord At;
+    public SpawnPlacement(UnitDefinitionRef unit, Coord at) { Unit = unit; At = at; }
 }
 
 public readonly struct BiomeId { public readonly string Value; public BiomeId(string value) => Value = value; }
@@ -55,7 +56,7 @@ public readonly struct BiomeId { public readonly string Value; public BiomeId(st
 
 ### `Game.Data`
 
-- `GeneratorDefinition` (SO): the ordered steps + parameters — projects into an `IGenerationStep[]` for the Core pipeline.
+- `GeneratorDefinition` (SO): the ordered steps + parameters. It exposes `IGenerationStep[] Steps` (the Data → Core projection the pipeline takes), plus the generator parameters (size, room count, biome).
 - `BiomeDefinition` (SO): tile set, entity set, parameters.
 - `LootTableDefinition` / `EncounterTableDefinition` (SO): a `WeightedTable<T>` as content.
 

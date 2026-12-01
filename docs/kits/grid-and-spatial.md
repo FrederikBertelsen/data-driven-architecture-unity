@@ -51,7 +51,7 @@ public interface ITerrain            // static layer, from content
 
 public interface INavGrid : IGridSpace, ITerrain { }   // what navigation needs
 
-public interface IOccupancy          // runtime layer, opaque occupant id — NO factions
+public interface IOccupancy          // occupancy layer, opaque occupant id — NO factions
 {
     bool TryGetOccupant(Coord c, out UnitId occupant);
     void Place(Coord c, UnitId unit);
@@ -84,7 +84,7 @@ public sealed class OccupancyGrid : IOccupancy        // who is where (Core)
 }
 ```
 
-`GridMap` is terrain and blocking; **who occupies a cell is separate** (`IOccupancy`). Navigation that must path around units takes an `IOccupancy` alongside the grid.
+`GridMap` and `OccupancyGrid` are **Core state**; the Runtime `TilemapReader` builds them at load and [`UnitRegistry`](units.md) owns the occupancy instance. Who occupies a cell is separate from the terrain — navigation that must path around units takes the `IOccupancy` alongside the grid.
 
 `MapNavigation` (static) provides the algorithms:
 - `FindPath(INavGrid grid, Coord from, Coord to, IOccupancy occupancy = null)` — A*, 8-neighbour, integer costs from `ITerrain.MoveCost`, deterministic neighbour order; pass `occupancy` to path around units, or `null` to ignore them.
@@ -117,11 +117,11 @@ Keep an **optional build/CI bake** (Tilemap → `MapDefinition`) **only for head
 
 ## Composition
 
-- **Targeting** gains spatial implementations (`NearestEnemy`, `InRange(shape)`, `AllOccupantsIn(shape)`) — this is where **AoE** lands.
+- **Targeting** gains spatial implementations (`NearestEnemy`, `InRange(shape)` anchor) — this is where **AoE** lands: the effect expands from the anchor over `AllOccupantsIn(shape)`.
 - **Effects** act on space through a spatial context extension (`ISpatialContext : IEffectContext`) adding `MoveTo(coord)` and `Knockback(dir, n)`; the base `ctx.Push` stays in [appendix/core-types.md](../appendix/core-types.md).
 - **Pathfinding** is a pure query; movement is a system that consumes a path and advances a unit (see [turn-and-phase.md](turn-and-phase.md)).
 - **Units** ([units.md](units.md)) occupy the grid; the occupancy layer is the bridge.
-- **Save** stores the `OccupancyGrid` + terrain diffs, not the whole map (the map is content).
+- **Save** serializes the `OccupancyGrid` + terrain diffs as an `ISaveable` section, not the whole map (the map is content).
 
 ## Determinism
 

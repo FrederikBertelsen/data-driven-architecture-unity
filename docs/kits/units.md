@@ -21,21 +21,24 @@ Units are **never MonoBehaviours**; the scene is a *view* of the registry, not t
 ### `Game.Core`
 
 ```csharp
-public readonly struct UnitId { public readonly int Value; }     // stable identity
-public readonly struct FactionId { public readonly string Value; }
-public readonly struct UnitDefinitionRef { public readonly string Value; }   // stable id of a UnitDefinition asset
+public readonly struct UnitId { public readonly int Value; public UnitId(int value) => Value = value; }     // stable identity
+public readonly struct FactionId { public readonly string Value; public FactionId(string value) => Value = value; }
+public readonly struct UnitDefinitionRef { public readonly string Value; public UnitDefinitionRef(string value) => Value = value; }
 
 public sealed class Unit
 {
     public UnitId Id;
     public UnitDefinitionRef Definition;   // reference to a UnitDefinition asset (Game.Data)
     public FactionId Faction;
-    public Coord Position { get; internal set; }   // mutated by UnitRegistry only
-    public Direction Facing { get; internal set; } // mutated by UnitRegistry only
+    public Coord Position { get; private set; }    // only MoveTo changes it
+    public Direction Facing { get; private set; }  // only MoveTo/Face change it
     public StatBlock Stats;           // stats-and-modifiers
     public StatusContainer Statuses;  // effects-and-statuses
     public bool IsAlive;
     public List<UnitId> Attachments;  // parts/modules/equipment (optional)
+
+    internal void MoveTo(Coord to, Direction facing) { Position = to; Facing = facing; }
+    internal void Face(Direction facing) => Facing = facing;
 }
 
 public sealed class UnitRegistry
@@ -51,7 +54,7 @@ public sealed class UnitRegistry
 }
 ```
 
-**The registry is the single authority for position and facing.** It owns the `GridMap` + `OccupancyGrid` ([grid-and-spatial.md](grid-and-spatial.md)); `Unit.Position`/`Unit.Facing` change only through `Spawn`/`TryMove`/`Face`/`Despawn` — never mutate a unit directly. Facing is what [world-interaction](world-interaction.md) uses for `OnInteract`.
+**The registry is the single authority for position and facing.** It owns (or is given) the Core `GridMap` + `OccupancyGrid` ([grid-and-spatial.md](grid-and-spatial.md)); `Unit.Position`/`Unit.Facing` are private-set and change only through `Unit.MoveTo`/`Unit.Face`, which only `UnitRegistry` calls. Data and Runtime never touch them. Facing is what [world-interaction](world-interaction.md) uses for `OnInteract`.
 
 ### `Game.Data`
 

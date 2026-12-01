@@ -35,7 +35,7 @@ Window → Package Manager → install:
 | **Newtonsoft Json** (`com.unity.nuget.newtonsoft-json`) | Unity registry | Saves and tooling serialization. |
 | **Test Framework** | Unity registry (usually built in) | Edit/play-mode tests. |
 | **Localization** (`com.unity.localization`) | Unity registry | All game text. |
-| **Tri-Inspector** | UPM git URL (`https://github.com/codewriter-packages/Tri-Inspector.git`) | Inspector attributes and validators. Free (MIT). |
+| **Tri-Inspector** | UPM git URL, pinned (`https://github.com/codewriter-packages/Tri-Inspector.git#1.15.1`) | Inspector attributes and validators. Free (MIT). Pin a `1.x` tag — `2.0` is UI-Toolkit preview. |
 | **Ink Unity Integration** | UPM git URL (`https://github.com/inkle/ink-unity-integration.git#upm`) | Dialogue flow. |
 
 > Ink is used for *flow only*. Text and localization come from the Unity Localization package. See [systems/dialog.md](systems/dialog.md).

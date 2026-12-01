@@ -81,10 +81,10 @@ public interface ITrigger   { }   // marker; dispatched by concrete trigger type
 // model in appendix/core-types.md (see kits/stats-and-modifiers.md).
 ```
 
-> **Area abilities need multiple targets.** `ITargeting.Resolve` returns a single `ITarget` above for
-> readability, but most games have AoE/area effects. Return `IReadOnlyList<ITarget>` from `Resolve`
-> (or use a targeting that yields a set); the ability system then applies the effects once per resolved
-> target.
+> **Area abilities need multiple targets.** The canonical `Resolve` returns the single **anchor** target.
+> AoE is an *effect* concern: an area effect walks the shape from the anchor (the grid kit's spatial
+> context provides the cells). If a game genuinely needs a list, add a game-specific
+> `IReadOnlyList<ITarget>` targeting; this primitive stays single-target.
 
 Concrete effects implement `IEffect`:
 
@@ -161,7 +161,7 @@ public sealed class OnCastTrigger : ITrigger { }   // marker type = "when this a
 void Fire(AbilityDefinition def, IEffectContext ctx)
 {
     foreach (var c in def.Conditions) if (!c.IsMet(ctx)) return;
-    var target = def.Targeting.Resolve(ctx);
+    var target = def.Targeting.Resolve(ctx);   // ctx.Target == target
     foreach (var e in def.Effects) e.Apply(ctx);
 }
 ```

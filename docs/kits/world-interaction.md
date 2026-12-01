@@ -52,7 +52,7 @@ public interface IWorldEventContext : IEffectContext
     bool GetFlag(string key);
     int  GetCounter(string key);
     void SetFlag(string key, bool value);
-    void AddCounter(string key, int delta);
+    void AddCounter(string key, int delta);       // → FlagStore.Add
     void Teleport(UnitId actor, Coord to);
     // Presentation is *queued*, never executed in Core:
     void ShowDialog(string dialogId);
