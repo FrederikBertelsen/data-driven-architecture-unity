@@ -109,6 +109,10 @@ Store this in the save file as one section. See [save.md](save.md).
 
 The dialogue box is an **overlay scope** pushed when dialogue starts and popped when it ends. It subscribes to the adapter's events and renders. It does not drive flow. See [ui.md](ui.md).
 
+## World events
+
+The [world-interaction kit](../kits/world-interaction.md) drives dialogue through this adapter: a page's `ShowDialog` intent carries a line/knot id, the `WorldEventRunner` calls `DialogService.Run`, and the dialogue UI overlay collects input. Ink flags/variables are the shared state between a conversation and the event layer, so a line can open a door or complete an objective.
+
 ## Text from the Localization package
 
 - One String Table Collection per language, per content area (dialogue, UI, items).

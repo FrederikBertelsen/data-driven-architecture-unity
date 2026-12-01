@@ -31,6 +31,7 @@ public sealed class Unit
     public UnitDefinitionRef Definition;   // reference to a UnitDefinition asset (Game.Data)
     public FactionId Faction;
     public Coord Position { get; internal set; }   // mutated by UnitRegistry only
+    public Direction Facing { get; internal set; } // mutated by UnitRegistry only
     public StatBlock Stats;           // stats-and-modifiers
     public StatusContainer Statuses;  // effects-and-statuses
     public bool IsAlive;
@@ -41,7 +42,8 @@ public sealed class UnitRegistry
 {
     public Unit Spawn(UnitDefinitionRef def, FactionId faction, Coord at);   // create + place
     public void Despawn(UnitId id);                                          // remove + clear occupancy
-    public bool TryMove(UnitId id, Coord to);                                // move + update occupancy
+    public bool TryMove(UnitId id, Coord to);                                // move + update occupancy + face the move direction
+    public void Face(UnitId id, Direction dir);                              // turn in place
     public Unit Get(UnitId id);
     public Unit At(Coord c);                       // via the occupancy index
     public IEnumerable<Unit> AliveOf(FactionId faction);
@@ -49,7 +51,7 @@ public sealed class UnitRegistry
 }
 ```
 
-**The registry is the single authority for position.** It owns the `GridMap` + `OccupancyGrid` ([grid-and-spatial.md](grid-and-spatial.md)); `Unit.Position` changes only through `Spawn`/`TryMove`/`Despawn` — never mutate a unit's position directly.
+**The registry is the single authority for position and facing.** It owns the `GridMap` + `OccupancyGrid` ([grid-and-spatial.md](grid-and-spatial.md)); `Unit.Position`/`Unit.Facing` change only through `Spawn`/`TryMove`/`Face`/`Despawn` — never mutate a unit directly. Facing is what [world-interaction](world-interaction.md) uses for `OnInteract`.
 
 ### `Game.Data`
 
@@ -89,7 +91,7 @@ public sealed class UnitRegistry
 ## Test list
 
 - Spawn/despawn updates the registry; `At(coord)` reflects occupancy.
-- `TryMove` updates the unit's position + the occupancy index, and rejects blocked or occupied targets.
+- `TryMove` updates the unit's position, facing, and the occupancy index, and rejects blocked or occupied targets; `Face` turns in place.
 - `AliveOf(faction)` filters correctly.
 - Death removes from `AliveOf` and fires `UnitDied`.
 - Stable iteration order across calls.

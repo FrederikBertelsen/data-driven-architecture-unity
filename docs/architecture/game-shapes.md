@@ -30,13 +30,13 @@ This architecture targets **2D grid-based games**: `Space = grid`, `Time = turn 
 
 ## Genre-fit matrix
 
-The foundation is assumed for the grid rows. The two marked **content-model only** use the core without the grid foundation. Dependencies resolve per [rule 2](../kits/README.md#the-rules): selecting an optional kit brings its noted dependencies (e.g. progression → resources/containers; spawners → generation).
+The foundation is assumed for the grid rows. The two marked **content-model only** use the core without the grid foundation. Dependencies resolve per [rule 2](../kits/README.md#the-rules): selecting an optional kit brings its noted dependencies (e.g. progression → resources/containers; spawners → generation; world-interaction → units/grid/objectives).
 
 | Genre | Foundation + these kits | Fit today |
 |---|---|---|
 | **Tactics / SRPG** | foundation only | ✅ best-supported |
 | **Roguelike / roguelite** | + generation, progression | ✅ |
-| **RPG / ARPG** | + containers, objectives, progression | ✅ |
+| **RPG / ARPG** | + containers, objectives, progression, world-interaction | ✅ |
 | **Sim / colony / management** | + resources, generation | ✅ |
 | **Tower defense** | + spawners, resources, progression | ✅ |
 | **Survival / crafting** | + containers, resources, generation | ✅ |

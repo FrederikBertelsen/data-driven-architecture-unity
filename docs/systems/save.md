@@ -42,6 +42,8 @@ public sealed class InventoryService : ISaveable
 
 Why a DTO instead of serializing the service directly: the save format becomes explicit and versionable, independent of internal fields.
 
+Kit state registers the same way. `WorldEventState` (the [world-interaction kit](../kits/world-interaction.md)) owns `Once`/page state under the `"world-events"` key; flags, containers, objectives, and Ink each save their own section.
+
 ## SaveService and registration
 
 ```csharp

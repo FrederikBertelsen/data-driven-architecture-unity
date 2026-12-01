@@ -100,6 +100,7 @@ Most kits need **no custom editor** — attributes + the generic studio cover th
 | [generation](../kits/generation.md) | a `[TableList]` of steps + a **"Generate preview"** button |
 | [spawners-and-waves](../kits/spawners-and-waves.md) | a list with inline rows — no timeline |
 | [progression](../kits/progression.md) | a list with prerequisite dropdowns — **no graph editor** |
+| [world-interaction](../kits/world-interaction.md) | a **list of pages** (trigger + conditions + effects) + a scene gizmo — **no event editor or graph** |
 | [effects-and-statuses](../kits/effects-and-statuses.md) | the polymorphic drawer + a text summary |
 
 Preview tooling (see [designer-preview.md](designer-preview.md)) is the other half: it lets a designer *see* what the data produces.

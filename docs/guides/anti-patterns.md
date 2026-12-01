@@ -9,6 +9,7 @@ The specific things this architecture refuses to build, and why. If you (or an L
 | A DI container | Manual wiring in composition roots *(a container may earn its keep at scale — see [principles §When to break these rules](../principles.md#when-to-break-these-rules))* | Invisible dependencies, runtime failures, unreadable flow |
 | An input router | Unity Input System + a thin claim stack | Loses rebinding, control schemes, the debugger |
 | A dialogue language | Ink (+ Unity Localization) | A custom DSL grows into a general scripting language |
+| An event/command scripting language | [`WorldEventDefinition` pages](../kits/world-interaction.md) (trigger + conditions + effects) | A DSL or command list grows into a general programming language; compose the existing primitives |
 | A test runner | Unity Test Framework / NUnit | No discovery, no setup/teardown, no CI |
 | An SO inspector grid | Tri-Inspector `[TableList]` / UI Toolkit | Loses custom drawers, churns allocations |
 | A logging framework | `Debug.Log` + a tiny wrapper | A logger + config asset + config editor for `Debug.Log` |

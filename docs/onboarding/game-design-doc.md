@@ -31,7 +31,7 @@ Keep it short and concrete. It is not a pitch deck; it is the minimum an agent n
 
 ## Kits
 foundation (assumed): grid, stats, effects, random, turn, units
-additional (this game): <containers, resources, objectives, progression, generation, spawners — the ones you need>
+additional (this game): <containers, resources, objectives, progression, generation, spawners, world-interaction — the ones you need>
 
 ## Core loop
 <the repeated player loop>

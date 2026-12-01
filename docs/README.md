@@ -26,7 +26,7 @@ A way to structure a Unity game so that:
 4. **Kits** — building blocks for the state, time, and space layers (the foundation defines the grid target):
    - [kits/README.md](kits/README.md) — catalog, rules, and the page template
    - **foundation:** [grid-and-spatial](kits/grid-and-spatial.md) · [stats-and-modifiers](kits/stats-and-modifiers.md) · [effects-and-statuses](kits/effects-and-statuses.md) · [random](kits/random.md) · [turn-and-phase](kits/turn-and-phase.md) · [units](kits/units.md)
-   - **optional:** [containers](kits/containers.md) · [resources](kits/resources.md) · [objectives](kits/objectives.md) · [progression](kits/progression.md) · [generation](kits/generation.md) · [spawners-and-waves](kits/spawners-and-waves.md)
+   - **optional:** [containers](kits/containers.md) · [resources](kits/resources.md) · [objectives](kits/objectives.md) · [progression](kits/progression.md) · [generation](kits/generation.md) · [spawners-and-waves](kits/spawners-and-waves.md) · [world-interaction](kits/world-interaction.md)
 5. **Systems** — how each gameplay-facing system is built:
    - [dialog.md](systems/dialog.md)
    - [input.md](systems/input.md)

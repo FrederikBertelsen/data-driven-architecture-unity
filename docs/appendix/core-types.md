@@ -248,7 +248,7 @@ public sealed class StatBlock
 ```
 This replaces the earlier `IModifier`/`IStatBlock` placeholder. See [kits/stats-and-modifiers.md](../kits/stats-and-modifiers.md).
 
-> **Identity wrappers** all follow one shape — `public readonly struct X { public readonly T Value; public X(T value) => Value = value; }` — for `StatId`, `StatusId`, `UnitId`, `ItemId`, `StackId`, `ResourceId`, `NodeId`, `ObjectiveId`, `GroupId`, `FactionId`, `TerrainId`, `BiomeId`, `UnitDefinitionRef`.
+> **Identity wrappers** all follow one shape — `public readonly struct X { public readonly T Value; public X(T value) => Value = value; }` — for `StatId`, `StatusId`, `UnitId`, `ItemId`, `StackId`, `ResourceId`, `NodeId`, `ObjectiveId`, `GroupId`, `FactionId`, `TerrainId`, `BiomeId`, `UnitDefinitionRef`, `WorldEventRef`.
 
 ## Persistence
 
@@ -349,7 +349,7 @@ Canonical one-line signatures for the [kit](../kits/README.md) types. This index
 
 **Effects & statuses** ([effects-and-statuses](../kits/effects-and-statuses.md)): `StatusId { string Value }` · `StatusTag { string Value }` · `StatusTrigger` (enum) · `StatusInstance` · `StatusContainer` · `StatusDefinition` (SO) · `IMagnitude`.
 
-**Units** ([units](../kits/units.md)): `UnitId { int Value }` · `FactionId { string Value }` · `UnitDefinitionRef { string Value }` · `Unit` (id, definition ref, faction, position, `StatBlock`, `StatusContainer`, alive) · `UnitRegistry`.
+**Units** ([units](../kits/units.md)): `UnitId { int Value }` · `FactionId { string Value }` · `UnitDefinitionRef { string Value }` · `Unit` (id, definition ref, faction, position, facing, `StatBlock`, `StatusContainer`, alive) · `UnitRegistry`.
 
 **Random** ([random](../kits/random.md)): `Rng` · `RngState { ulong A, B }` · `RngStreams` · `RngChannel` (sim streams only — no presentation channel).
 
@@ -366,3 +366,5 @@ Canonical one-line signatures for the [kit](../kits/README.md) types. This index
 **Generation** ([generation](../kits/generation.md)): `WeightedTable<T>` · `IGenerationStep` · `GenerationPipeline` · `GenerationContext` · `GridDraft` · `SpawnPlacement` · `BiomeId`.
 
 **Spawners** ([spawners-and-waves](../kits/spawners-and-waves.md)): `Spawner` · `WaveState` (runtime) · `WaveDefinition` (SO) · `SpawnEntry` · `SpawnTrigger` · `SpawnZone` · `SpawnContext`.
+
+**World interaction** ([world-interaction](../kits/world-interaction.md)): `WorldEventRef { string Value }` · `IInteractable : ITarget` · `OnInteractTrigger` / `OnEnterTrigger` / `OnExitTrigger` / `OnTouchTrigger` / `EveryStepTrigger` (`ITrigger`) · `MoveCommand` / `InteractCommand` (`ICommand`) · `IWorldEventContext : IEffectContext` · `IWorldEventContextFactory` · `IWorldEventDefinition` · `WorldEventPage` · `WorldEventDefinition` (SO, implements `IWorldEventDefinition`) · `WorldEventIndex` · `WorldEventSystem` · `WorldIntent` · `WorldEventResult` · `WorldEventState`.

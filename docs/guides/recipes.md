@@ -175,6 +175,25 @@ bus.Subscribe<ItemPickedUp>(OnPickedUp);
 
 ---
 
+## Recipe: Add a world event
+
+1. **Create a `WorldEventDefinition` asset** (`Assets/Create/Game/World Event`). Fill its `Pages` — each page is a trigger, a condition list, and an effect list:
+
+   ```
+   Page 0  Trigger: OnInteract
+           Conditions: NotFlagSet("doorOpened")
+           Effects:    ShowDialog("door_locked"), SetFlag("doorOpened", true)
+   ```
+   Use `Once` for one-shot pages; leave it off for repeatable ones. There is no event-command list — compose conditions and effects.
+
+2. **Place it in the scene** — add a `MapEventController`, assign the definition, and set its cell (or owning unit). The gizmo shows where it lives. At `scope.Enter()` it registers with the `WorldEventIndex`, exactly like the grid kit's `TilemapReader`.
+
+3. **Wire the step** — feed `MoveCommand`/`InteractCommand` from the input system into `WorldEventSystem.Step`, and hand each `WorldEventResult` to `WorldEventRunner` (dialog, audio, shop, encounter).
+
+4. **Test it headless** — build a `WorldEventIndex` + `WorldEventSystem` in `Tests/Core.Tests`, step the commands, and assert the fired events and the queued intents. See the kit's test list.
+
+---
+
 ## Recipe: Add a save section
 
 1. **Implement `ISaveable`** on the service — the same `CraftingService` from the system recipe, gaining the interface:

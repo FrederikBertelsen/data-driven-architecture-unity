@@ -30,6 +30,9 @@ The surface an effect acts through (`DealDamage`, `ApplyStatus`, `RemoveStatus`,
 **`ITarget`**
 A marker interface for anything an effect can act on. Concrete targets implement it.
 
+**`ITrigger`**
+A marker type naming *what activates* a definition — an ability trigger (`OnCast`, `OnHit`) or a world-interaction trigger (`OnInteract`, `OnEnter`, `OnExit`, `OnTouch`, `EveryStep`). Systems dispatch by concrete type.
+
 **Stable ID**
 A unique, human-readable string identifying a content item (`fireball`, `goblin_chief`). Used instead of GUIDs or paths. Locked once content references it.
 
@@ -129,6 +132,15 @@ A game's configuration on the five axes (time, space, actors, persistence, sim/p
 
 **Kit**
 A composable building block for the state, time, or space layer (grid, stats, effects, random, …). Six foundation kits define the grid target; optional kits are added per genre. See [kits/README.md](kits/README.md).
+
+**World event**
+A placed interaction on a cell or unit — a list of *pages*, each a trigger, a condition list, and an effect list. Authored as a `WorldEventDefinition` asset; **not** the `EventBus`. See [world-interaction.md](kits/world-interaction.md).
+
+**Interactable**
+Anything an actor interacts with (door, chest, NPC, sign): `IInteractable : ITarget`. Movement into it fires `OnTouch`; pressing Interact facing it fires `OnInteract`.
+
+**Page**
+One trigger + conditions + effects inside a world event. Pages are checked in order; the first whose trigger matches and conditions pass runs.
 
 **Sim**
 The Unity-free simulation in `Game.Core` — rules, state, and resolution. Contrasted with presentation.

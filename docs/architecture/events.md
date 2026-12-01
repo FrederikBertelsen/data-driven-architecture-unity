@@ -2,6 +2,8 @@
 
 Two channels, for two different jobs. Use the right one.
 
+> **World events are content, not bus events.** The [world-interaction kit](../kits/world-interaction.md) models in-game interactions (doors, NPCs, triggers) as data. That “world event” is unrelated to this `EventBus`; the two are different things with an overlapping word.
+
 > **Why a hand-written bus is acceptable here.** A typed, ~40-line `EventBus` is one of the small glue layers this architecture builds deliberately (see [principles.md §4](../principles.md#4-use-commodity-tools-for-commodity-problems)). It is *not* the "event library" the [anti-patterns page](../guides/anti-patterns.md) refuses: it has no asset graph, no code generation, and no editor surface — it is a `Dictionary<Type, List<Delegate>>` and nothing more. Prefer local C# events first; use the bus only for cross-cutting signals.
 
 ## Channel 1 — Local events (the default)
