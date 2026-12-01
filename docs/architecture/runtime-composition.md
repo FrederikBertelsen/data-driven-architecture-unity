@@ -180,7 +180,7 @@ public interface ITickable { void Tick(float dt); }
 
 Who registers them: **whoever constructs them**, via `Track()` (above). Creation and registration are the same act, so nothing can be forgotten.
 
-MonoBehaviours use Unity's own `Update` normally. A MonoBehaviour **may** implement `ITickable` and register via `Track()` when it must be **pause-gated** by the stack (or cheaply culled per frame); its `Tick` is driven by the `SceneRoot`/`ScopeStack`, not by Unity's `Update` message. `ITickable`'s method is `Tick`, not `Update`, precisely so it can never be mistaken for — or silently shadow — a Unity message.
+MonoBehaviours use Unity's own `Update` normally. A MonoBehaviour **may** implement `ITickable` and register via `Track()` when it must be **pause-gated** by the stack; its `Tick` is driven by the `SceneRoot`/`ScopeStack`, not by Unity's `Update` message. `ITickable`'s method is `Tick`, not `Update`, precisely so it can never be mistaken for — or silently shadow — a Unity message.
 
 **Pause** is owned by `GameClock` alone:
 
