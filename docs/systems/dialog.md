@@ -97,6 +97,8 @@ _story.BindExternalFunction("HasItem", (string itemId) => inventory.Has(itemId))
 
 Expose game state to Ink via `story.variablesState`, and observe Ink variables to sync back. Keep the mapping explicit; do not reflect over game state.
 
+Flags and counters live in the shared `FlagStore` ([core-types](../appendix/core-types.md#flagstore-shared-named-state)); bind the Ink variables you care about to it so a conversation, an objective, and a world event read the same state. Ink's own `story.state` is a separate store, saved under `"dialog"`.
+
 ## Saving
 
 Ink can serialize its state:

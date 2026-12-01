@@ -152,16 +152,15 @@ Keep each primitive **small and single-purpose**. A "Fireball" is never a class;
 
 ### How the pieces run
 
-The ability system dispatches on the **trigger**. When the game event matching an ability's trigger kind fires, the system checks each `ICondition`, resolves the target via `ITargeting`, sets `ctx.Target` to the result, then applies each `IEffect` through the `IEffectContext`. `Resolve` itself is side-effect free.
+The ability system dispatches on the **trigger**. When the game event matching an ability's trigger kind fires, the system checks each `ICondition`, resolves the anchor via `ITargeting`, then applies each `IEffect` through a context whose `Target` is that anchor. `Resolve` itself is side-effect free.
 
 ```csharp
 public sealed class OnCastTrigger : ITrigger { }   // marker type = "when this ability is cast"
 
-// The system calls this from the dispatch path matching def.Trigger.
+// The system resolves the anchor, then calls this with a context whose Target is it.
 void Fire(AbilityDefinition def, IEffectContext ctx)
 {
     foreach (var c in def.Conditions) if (!c.IsMet(ctx)) return;
-    var target = def.Targeting.Resolve(ctx);   // side-effect free; the system sets ctx.Target to it
     foreach (var e in def.Effects) e.Apply(ctx);
 }
 ```

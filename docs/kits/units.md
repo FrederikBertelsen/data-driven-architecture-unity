@@ -72,7 +72,7 @@ public sealed class UnitRegistry
 - **Abilities** are the composition primitives from the [content model](../architecture/content-model.md), attached via the definition.
 - **Containers** ([containers.md](containers.md)) and **resource pools** ([resources.md](resources.md)) attach to a unit (keyed by `UnitId`) when those kits are adopted — they are not fields on `Unit` itself.
 - **Turn manager** ([turn-and-phase.md](turn-and-phase.md)) iterates the registry; **targeting** resolves to units; **effects** act via `IEffectContext`.
-- **Save** — the map/encounter service owns unit state and implements `ISaveable` (key `"units"`): each unit's id, definition ref, faction, position, facing, stats, statuses, alive, attachments. The grid's occupancy save stores cell→`UnitId` only; unit contents live here. See [systems/save.md](../systems/save.md).
+- **Save** — the map/encounter scope's `MapState` service implements `ISaveable` (key `"units"`): each unit's id, definition ref, faction, position, facing, stats, statuses, alive, attachments. Its sibling `"occupancy"` section (see [grid-and-spatial.md](grid-and-spatial.md)) stores only cell→`UnitId`; unit contents live here. See [systems/save.md](../systems/save.md).
 
 ## Lifecycle & identity
 

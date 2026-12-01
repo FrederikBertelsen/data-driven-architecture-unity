@@ -210,7 +210,7 @@ public interface ICondition { bool IsMet(IEffectContext ctx); }
 ```csharp
 public interface ITargeting { ITarget Resolve(IEffectContext ctx); }
 ```
-> `Resolve` is side-effect free; the ability system sets `ctx.Target` to its result before applying effects.
+> `Resolve` is side-effect free; the ability system applies effects through a context whose `Target` is its result.
 >
 > **Area abilities need multiple targets.** The canonical `Resolve` picks the single **anchor** target. An area effect expands from it by walking the shape's cells (`IShape.Cells(origin, facing)` above). If a game genuinely needs a list, add a game-specific `IReadOnlyList<ITarget>` targeting interface; this canonical primitive stays single-target.
 
@@ -251,18 +251,20 @@ This replaces the earlier `IModifier`/`IStatBlock` placeholder. See [kits/stats-
 
 > **Identity wrappers** all follow one shape — `public readonly struct X { public readonly T Value; public X(T value) => Value = value; }` — for `StatId`, `StatusId`, `StatusTag`, `UnitId`, `ItemId`, `StackId`, `ResourceId`, `NodeId`, `ObjectiveId`, `GroupId`, `FactionId`, `TerrainId`, `BiomeId`, `UnitDefinitionRef`, `WorldEventRef`. Each kit page may show the fields only; the constructor is canonical.
 
-### `FlagStore` — shared named state
+## State
+
+### `FlagStore` (shared named state)
 ```csharp
 public sealed class FlagStore
 {
-    public event Action<string> Changed;
+    public event Action<string> Changed;   // for event-driven objectives
     public bool GetFlag(string key);
     public void SetFlag(string key, bool value);
     public int  GetCounter(string key);
     public void Add(string key, int delta);
 }
 ```
-Shared by [objectives](../kits/objectives.md), [progression](../kits/progression.md), dialog, and [world-interaction](../kits/world-interaction.md). It saves as one `"flags"` section; the owning service implements `ISaveable`.
+Shared by [objectives](../kits/objectives.md), [progression](../kits/progression.md), and [world-interaction](../kits/world-interaction.md); [dialog](../systems/dialog.md) binds selected Ink variables to it. One owner — the run/encounter service that creates it — implements `ISaveable` under the `"flags"` key. (Ink's own `story.state` is separate, saved under `"dialog"`.)
 
 ## Persistence
 
