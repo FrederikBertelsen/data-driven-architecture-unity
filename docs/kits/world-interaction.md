@@ -1,6 +1,6 @@
 # Kit — World interaction & triggers
 
-NPCs, doors, chests, signs, plates, cutscene entry points — the *event* layer that turns "the player walked here / talked to this / stepped on that" into authored outcomes. Data plus the existing primitives; **never a scripting language**.
+NPCs, doors, chests, signs, plates, cutscene entry points — the *event* layer that turns "the player walked here / talked to this / stepped on that" into authored outcomes. Authored data plus the existing primitives; **never a scripting language**.
 
 ## Why
 
@@ -8,7 +8,7 @@ The content model already has triggers, conditions, and effects, but they drive 
 
 ## Architecture
 
-**Layers:** `Game.Core` + `Game.Data` + `Game.Runtime`.
+**Layers:** `Game.Core` + `Game.Definitions` + `Game.Runtime`.
 
 The composition primitives it reuses — `ITrigger`, `ICondition`, `IEffect`, `IEffectContext`, `ITarget` — are defined in [appendix/core-types.md](../appendix/core-types.md) and [content-model.md](../architecture/content-model.md); the grid, unit, and command types come from the foundation kits.
 
@@ -66,7 +66,7 @@ public interface IWorldEventContextFactory          // built per dispatch from t
     IWorldEventContext Create(UnitId actor, WorldEventRef e, Coord cell, ITarget target);  // target may be null
 }
 
-// Core views of Data assets. `WorldEventDefinition` (Game.Data) implements both, so Core never
+// Core views of Data assets. `WorldEventDefinition` (Game.Definitions) implements both, so Core never
 // references a ScriptableObject or a Unity attribute — the rule GeneratorDefinition → IGenerationStep
 // follows too.
 public interface IWorldEventPage
@@ -141,11 +141,11 @@ For `OnTouch` and `OnInteract`, `Target` is the `IInteractable`/occupant involve
 
 Events at one cell run in registration order; within an event, pages run in list order and the **first** page whose trigger matches and conditions all pass runs. Actions run in list order; `Once` marks done after they complete. No nested dispatch — a `RunEvent(id)` effect is an explicit, depth-limited call if a game needs it.
 
-### `Game.Data` — the content
+### `Game.Definitions` — the content
 
 ```csharp
 [Serializable]
-public sealed class WorldEventPage : IWorldEventPage     // Game.Data: the asset serialises this
+public sealed class WorldEventPage : IWorldEventPage     // Game.Definitions: the asset serialises this
 {
     [SerializeReference] public ITrigger Trigger;
     [SerializeReference] public List<ICondition> Conditions = new();
@@ -172,7 +172,7 @@ public sealed class WorldEventDefinition : ScriptableObject, IDefinition, IWorld
 }
 ```
 
-A page is *trigger + conditions + effects*. `[SerializeReference]` and the asset live in `Game.Data`; Core only sees `IWorldEventPage`. There is no event-command list and no per-page script; variety comes from composing the same primitives used everywhere else. Placement (which cell or unit an event lives on) is authored in the scene, not baked into the asset.
+A page is *trigger + conditions + effects*. `[SerializeReference]` and the asset live in `Game.Definitions`; Core only sees `IWorldEventPage`. There is no event-command list and no per-page script; variety comes from composing the same primitives used everywhere else. Placement (which cell or unit an event lives on) is authored in the scene, not baked into the asset.
 
 ### `Game.Runtime` — the bridge
 

@@ -186,7 +186,7 @@ The integration is a **tool surface**, not an architectural layer. It changes no
 
 The loop it enables:
 
-1. Agent edits `Game.Core` / `Game.Data` / `Game.Runtime` code.
+1. Agent edits `Game.Core` / `Game.Definitions` / `Game.Runtime` code.
 2. Agent runs the **headless** tests: `dotnet test Tests/Core.Tests` — no Unity needed, milliseconds. See [testing.md](testing.md).
 3. Agent asks Unity to compile and **read the console** for errors; fixes them.
 4. Agent runs **EditMode/PlayMode** tests through the Editor.

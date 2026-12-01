@@ -247,7 +247,7 @@ public sealed class StatBlock
     public void RemoveBySource(object source);
 }
 ```
-This replaces the earlier `IModifier`/`IStatBlock` placeholder. See [kits/stats-and-modifiers.md](../kits/stats-and-modifiers.md).
+The canonical stat model is `StatModifier`/`StatBlock`. See [kits/stats-and-modifiers.md](../kits/stats-and-modifiers.md).
 
 > **Identity wrappers** all follow one shape — `public readonly struct X { public readonly T Value; public X(T value) => Value = value; }` — for `StatId`, `StatusId`, `StatusTag`, `UnitId`, `ItemId`, `StackId`, `ResourceId`, `NodeId`, `ObjectiveId`, `GroupId`, `FactionId`, `TerrainId`, `BiomeId`, `UnitDefinitionRef`, `WorldEventRef`. Each kit page may show the fields only; the constructor is canonical.
 
@@ -387,4 +387,4 @@ Canonical one-line signatures for the [kit](../kits/README.md) types. This index
 
 **Spawners** ([spawners-and-waves](../kits/spawners-and-waves.md)): `Spawner` · `WaveState` (runtime) · `WaveDefinition` (SO) · `SpawnEntry` · `SpawnTrigger` · `SpawnZone` · `SpawnContext`.
 
-**World interaction** ([world-interaction](../kits/world-interaction.md)): `WorldEventRef { string Value }` · `IInteractable : ITarget` · `OnInteractTrigger` / `OnEnterTrigger` / `OnExitTrigger` / `OnTouchTrigger` / `EveryStepTrigger` (`ITrigger`) · `MoveCommand` / `InteractCommand` (`ICommand`) · `IWorldEventContext : IEffectContext` · `IWorldEventContextFactory` · `IWorldEventPage` (Core view) · `IWorldEventDefinition` (Core view) · `WorldEventPage` (Data, implements `IWorldEventPage`) · `WorldEventDefinition` (SO, implements `IWorldEventDefinition`) · `WorldEventIndex` · `WorldEventSystem` · `WorldIntent` · `WorldEventResult` · `WorldEventState`.
+**World interaction** ([world-interaction](../kits/world-interaction.md)): `WorldEventRef { string Value }` · `IInteractable : ITarget` · `OnInteractTrigger` / `OnEnterTrigger` / `OnExitTrigger` / `OnTouchTrigger` / `EveryStepTrigger` (`ITrigger`) · `MoveCommand` / `InteractCommand` (`ICommand`) · `IWorldEventContext : IEffectContext` · `IWorldEventContextFactory` · `IWorldEventPage` (Core view) · `IWorldEventDefinition` (Core view) · `WorldEventPage` (Definitions, implements `IWorldEventPage`) · `WorldEventDefinition` (SO, implements `IWorldEventDefinition`) · `WorldEventIndex` · `WorldEventSystem` · `WorldIntent` · `WorldEventResult` · `WorldEventState`.

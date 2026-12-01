@@ -25,7 +25,7 @@ So the door opens when **that group** is dead, not when "no enemies exist anywhe
 
 ## Architecture
 
-**Layers:** `Game.Core` + `Game.Data` (no Runtime bridge — UI reads objective events).
+**Layers:** `Game.Core` + `Game.Definitions` (no Runtime bridge — UI reads objective events).
 
 ### `Game.Core`
 
@@ -64,7 +64,7 @@ public sealed class ObjectiveTracker
 
 Flags and counters come from the **shared `FlagStore`** ([appendix/core-types.md](../appendix/core-types.md#flagstore-shared-named-state)) — objectives read/write it, and so do dialog, progression, and world-interaction.
 
-### `Game.Data`
+### `Game.Definitions`
 
 - `ObjectiveDefinition` (SO): id, description, kind (condition/counter), target, **scope/filter**, reward.
 - `QuestDefinition` (SO, optional): a set of objectives + an all/any rule + rewards.

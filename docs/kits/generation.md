@@ -8,7 +8,7 @@ Roguelike and sim grid games generate content. This kit is two things: **weighte
 
 ## Architecture
 
-**Layers:** `Game.Core` + `Game.Data` (no Runtime bridge — the map output feeds the grid's Runtime adapter).
+**Layers:** `Game.Core` + `Game.Definitions` (no Runtime bridge — the map output feeds the grid's Runtime adapter).
 
 ### `Game.Core`
 
@@ -23,7 +23,7 @@ public interface IGenerationStep { void Run(GenerationContext ctx); }
 
 public sealed class GenerationPipeline      // ordered steps (Core-only)
 {
-    public GenerationPipeline(IReadOnlyList<IGenerationStep> steps);   // the Data SO projects into steps
+    public GenerationPipeline(IReadOnlyList<IGenerationStep> steps);   // the GeneratorDefinition SO projects into steps
     public GenerationContext Run(ulong seed);   // uses the MapGen RNG stream
 }
 
@@ -54,9 +54,9 @@ public readonly struct BiomeId { public readonly string Value; public BiomeId(st
 
 **Steps** are small classes: `RoomsAndCorridors`, `CellularAutomata`, `BSP`, `PrefabRooms`, `Decorate`, `PlaceExits`. A new *algorithm* is one class; a new *level style* is an asset.
 
-### `Game.Data`
+### `Game.Definitions`
 
-- `GeneratorDefinition` (SO): the ordered steps + parameters. It exposes `IGenerationStep[] Steps` (the Data → Core projection the pipeline takes), plus the generator parameters (size, room count, biome).
+- `GeneratorDefinition` (SO): the ordered steps + parameters. It exposes `IGenerationStep[] Steps` (the `Game.Definitions` → `Game.Core` projection the pipeline takes), plus the generator parameters (size, room count, biome).
 - `BiomeDefinition` (SO): tile set, entity set, parameters.
 - `LootTableDefinition` / `EncounterTableDefinition` (SO): a `WeightedTable<T>` as content.
 

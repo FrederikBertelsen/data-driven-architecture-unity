@@ -19,7 +19,7 @@ They look similar but fungible-vs-discrete drives different operations. Keep the
 
 ## Architecture
 
-**Layers:** `Game.Core` + `Game.Data` (no Runtime bridge — UI reads pool events).
+**Layers:** `Game.Core` + `Game.Definitions` (no Runtime bridge — UI reads pool events).
 
 ### `Game.Core`
 
@@ -49,7 +49,7 @@ public readonly struct Flow
 }
 ```
 
-### `Game.Data`
+### `Game.Definitions`
 
 - `ResourceDefinition` (SO): id, name, icon, start amount, optional max.
 - `Cost` lists on ability / building / upgrade definitions.

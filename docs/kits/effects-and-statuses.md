@@ -15,7 +15,7 @@ A status is essentially **a mini-ability that runs on a schedule** — it reuses
 
 ## Architecture
 
-**Layers:** `Game.Core` + `Game.Data` (no Runtime bridge — the view reads status events).
+**Layers:** `Game.Core` + `Game.Definitions` (no Runtime bridge — the view reads status events).
 
 ### `Game.Core` — pure logic
 
@@ -56,12 +56,12 @@ public interface IMagnitude { int Evaluate(IEffectContext ctx); }
 // ConstantMagnitude(5) · StatMagnitude(new StatId("attack"), x1.5) · PercentMaxHpMagnitude(10)
 ```
 
-### `Game.Data` — the content
+### `Game.Definitions` — the content
 
 A `StatusDefinition` is data = *duration + stacking + tags + a list of (trigger → effects)*:
 
 ```csharp
-// Game.Data
+// Game.Definitions
 public sealed class StatusDefinition : ScriptableObject, IDefinition
 {
     public string Id;

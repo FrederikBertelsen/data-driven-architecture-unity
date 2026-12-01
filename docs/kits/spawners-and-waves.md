@@ -12,7 +12,7 @@ Every spawn is **what × where × when × how many** — model it once, configur
 
 ## Architecture
 
-**Layers:** `Game.Core` + `Game.Data` (no Runtime bridge — spawns go through the unit registry).
+**Layers:** `Game.Core` + `Game.Definitions` (no Runtime bridge — spawns go through the unit registry).
 
 ### `Game.Core`
 
@@ -46,7 +46,7 @@ public sealed class SpawnContext              // what a spawner mutates
 public sealed class Spawner { public void Tick(SpawnContext ctx); }   // called by turn/phase or the tick loop
 ```
 
-### `Game.Data`
+### `Game.Definitions`
 
 - `SpawnerDefinition` (SO): waves, trigger, zone, difficulty scaling.
 - `WaveDefinition` (SO): the content for a `WaveState` — entries (table + count + timing).

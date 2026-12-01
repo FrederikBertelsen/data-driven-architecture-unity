@@ -28,7 +28,7 @@ public readonly struct UnitDefinitionRef { public readonly string Value; public 
 public sealed class Unit
 {
     public UnitId Id;
-    public UnitDefinitionRef Definition;   // reference to a UnitDefinition asset (Game.Data)
+    public UnitDefinitionRef Definition;   // reference to a UnitDefinition asset (Game.Definitions)
     public FactionId Faction;
     public Coord Position { get; private set; }    // only MoveTo changes it
     public Direction Facing { get; private set; }  // only MoveTo/Face change it
@@ -54,9 +54,9 @@ public sealed class UnitRegistry
 }
 ```
 
-**The registry is the single authority for position and facing.** The Runtime `TilemapReader` builds the Core `GridMap` + `OccupancyGrid` ([grid-and-spatial.md](grid-and-spatial.md)) at load and hands them to `UnitRegistry`, which owns both. `Unit.Position`/`Unit.Facing` are private-set and change only through `Unit.MoveTo`/`Unit.Face` — internal to Core, called by the registry (and by spatial/world effects through their context extensions, never directly). Data and Runtime never touch them. Facing is what [world-interaction](world-interaction.md) uses for `OnInteract`.
+**The registry is the single authority for position and facing.** The Runtime `TilemapReader` builds the Core `GridMap` + `OccupancyGrid` ([grid-and-spatial.md](grid-and-spatial.md)) at load and hands them to `UnitRegistry`, which owns both. `Unit.Position`/`Unit.Facing` are private-set and change only through `Unit.MoveTo`/`Unit.Face` — internal to Core, called by the registry (and by spatial/world effects through their context extensions, never directly). Definitions and Runtime never touch them. Facing is what [world-interaction](world-interaction.md) uses for `OnInteract`.
 
-### `Game.Data`
+### `Game.Definitions`
 
 - `UnitDefinition` (SO): name, base stats, abilities, sprite, tags, default faction.
 - `FactionDefinition` (SO, optional): player/enemy/neutral or arbitrary sides.

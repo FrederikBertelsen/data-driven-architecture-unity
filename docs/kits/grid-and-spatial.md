@@ -91,7 +91,7 @@ public sealed class OccupancyGrid : IOccupancy        // who is where (Core)
 - `TilesInRange(INavGrid grid, Coord origin, int range, bool flying, IOccupancy occupancy = null)` — BFS flood-fill; `flying` traverses through blockers but still excludes them from the result.
 - `HasLineOfSight(INavGrid grid, Coord from, Coord to)` — Bresenham against `ITerrain.BlocksSight` (note: asymmetric; offer symmetric shadowcasting where needed).
 
-### `Game.Data` — the content
+### `Game.Definitions` — the content
 
 - `TerrainDefinition` (SO): id, walkable, move cost, blocks sight, art.
 - `MapDefinition` (SO): width, height, tile array of terrain ids — **a level is an asset**.

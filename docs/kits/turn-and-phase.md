@@ -25,7 +25,7 @@ The view animates those events, then tells the sim "continue." The sim never wai
 
 ## Architecture
 
-**Layers:** `Game.Core` only (no `Game.Data` or Runtime — order models are code; the view plays the event log).
+**Layers:** `Game.Core` only (no `Game.Definitions` or Runtime — order models are code; the view plays the event log).
 
 ### `Game.Core`
 

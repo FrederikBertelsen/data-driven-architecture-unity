@@ -19,7 +19,7 @@ No code. This is the path that must stay open for every content type.
 
 ## Recipe: Add a new effect / condition / mechanic (one class)
 
-1. **Define the class** in `Game.Data/Effects/` (or `Core/Effects/` if it needs no Unity types):
+1. **Define the class** in `Code/Definitions/Effects/` (or `Code/Core/ContentModel/Effects/` if it needs no Unity types):
 
 ```csharp
 [Serializable]
@@ -44,7 +44,7 @@ That is the "new capability" path: one small class, plus the context method it n
 
 ## Recipe: Add a new content type
 
-1. **Create the definition** in `Game.Data/Definitions/`:
+1. **Create the definition** in `Code/Definitions/Types/`:
 
 ```csharp
 [CreateAssetMenu(menuName = "Game/Item")]
@@ -111,7 +111,7 @@ Crafting = new CraftingService(root.Bus);
 
 Only when a group of services and scenes has a genuinely different lifetime.
 
-1. **Create the scope** in `Runtime/Scopes/`:
+1. **Create the scope** in `Code/Runtime/Scopes/`:
 
 ```csharp
 public sealed class ArenaScope : IScope
@@ -158,7 +158,7 @@ public event Action<Item> ItemAdded;
 ItemAdded?.Invoke(item);
 ```
 
-3. **Bus event** — define a struct in `Game.Data`/`Game.Core` events folder:
+3. **Bus event** — define a struct in `Game.Definitions`/`Game.Core` events folder:
 
 ```csharp
 public readonly struct ItemPickedUp { public readonly string ItemId; }
@@ -231,7 +231,7 @@ See [save.md](../systems/save.md#saveservice-and-registration).
 
 1. **Prefer attributes and Tri-Inspector** over a custom window.
 2. If a window is genuinely needed, build it as a UI Toolkit `EditorWindow` (see [editor-tooling.md](../tooling/editor-tooling.md)).
-3. Put it in `Game.Editor/Windows/`.
+3. Put it in `Code/Editor/Windows/`.
 4. Edit the **real assets inline**; do not copy.
 5. Add a `[MenuItem]` entry under `Game/Content/...`.
 

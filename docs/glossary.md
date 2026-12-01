@@ -7,13 +7,16 @@ The full signatures of these types are in [appendix/core-types.md](appendix/core
 ## Content
 
 **Definition**
-A `ScriptableObject` describing *what something is* (an ability, item, NPC). Shared, immutable at runtime. Lives in `Game.Data/Definitions/`.
+A `ScriptableObject` describing *what something is* (an ability, item, NPC). Shared, immutable at runtime. The class lives in `Code/Definitions/Types/`; the authored instance in `Content/`.
 
 **Instance**
 A plain C# object holding *what is happening now* (cooldown, charges, current values) for one owner. Created from a definition. State lives here, never on the definition.
 
 **Content item**
 One authored asset of a definition type (e.g. the `fireball` ability). Adding one requires no code.
+
+**Content model**
+The definitions + composition primitives + catalog that make content data-driven. Its code half is `Code/Core/ContentModel/` (engine-agnostic primitives); its authored half is the definition classes in `Code/Definitions/` and the `.asset` files in `Content/`. See [content-model.md](architecture/content-model.md).
 
 **Mechanic / capability**
 A *kind* of behavior (a new effect type, condition, or rule). Adding one is one small class.

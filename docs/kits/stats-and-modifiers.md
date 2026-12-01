@@ -8,7 +8,7 @@ The core content model has no stat math. Nearly every grid game needs it — sta
 
 ## Architecture
 
-**Layers:** `Game.Core` + `Game.Data` (no Runtime bridge — UI reads stat values).
+**Layers:** `Game.Core` + `Game.Definitions` (no Runtime bridge — UI reads stat values).
 
 ### `Game.Core` — pure math, deterministic
 
@@ -50,7 +50,7 @@ current = (base + Σ flat) × (1 + Σ percentAdd/1000) × Π (1 + percentMul/100
 - **Integer / per-mille, not float** — determinism for replays and reproducible tests.
 - **Dirty-flag caching** — `Get` is O(1) between mutations; modifiers are rare, reads constant.
 
-### `Game.Data` — the content
+### `Game.Definitions` — the content
 
 - `StatDefinition` (SO): id, display name, default, min/max, icon.
 - `StatSetDefinition` (SO): which stats an entity type has, with defaults.
@@ -61,7 +61,7 @@ A stat computed from others (max HP from constitution). Model as a small depende
 
 ## Composition
 
-- `StatModifier`/`StatBlock` are the canonical stat model (in [appendix/core-types.md](../appendix/core-types.md)); the content model's earlier `IModifier`/`IStatBlock` placeholder is replaced by it.
+- `StatModifier`/`StatBlock` are the canonical stat model (in [appendix/core-types.md](../appendix/core-types.md)).
 - **Effects** ([effects-and-statuses.md](effects-and-statuses.md)) apply modifiers.
 - **Statuses** add a modifier whose `Source` is the status instance → expiring the status removes it.
 - **Equipment** ([containers.md](containers.md)) adds a modifier with `Source = the item`; unequipping removes it.

@@ -8,7 +8,7 @@ Grid games have items everywhere — on units, in chests and loot piles on tiles
 
 ## Architecture
 
-**Layers:** `Game.Core` + `Game.Data` (no Runtime bridge — the view reads `Container` events).
+**Layers:** `Game.Core` + `Game.Definitions` (no Runtime bridge — the view reads `Container` events).
 
 ### `Game.Core` — the container model
 
@@ -36,7 +36,7 @@ public sealed class Container
 
 **Capacity model** is a rule per container: **slots** (bounded count) · **weight/volume** · **unbounded**. **Slot-based** containers (equipment) additionally expose fixed typed slots (`SlotId → ItemStack?`).
 
-### `Game.Data`
+### `Game.Definitions`
 
 - `ItemDefinition` (SO): id, name, icon, **stack limit**, tags/category.
 - `ContainerDefinition` (SO): capacity model, allowed categories, stacking rule.

@@ -14,7 +14,7 @@ Roguelikes and sims need reproducibility: replays, reproducible bug reports, con
 
 ## Architecture
 
-**Layers:** `Game.Core` only (no `Game.Data` or Runtime — this kit is an algorithm, not content).
+**Layers:** `Game.Core` only (no `Game.Definitions` or Runtime — this kit is an algorithm, not content).
 
 ### `Game.Core`
 

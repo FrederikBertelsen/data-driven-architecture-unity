@@ -99,7 +99,7 @@ public sealed class DamageEffect : IEffect
 [Serializable]
 public sealed class ApplyStatusEffect : IEffect
 {
-    public StatusDefinition Status;   // a data asset (Game.Data); StatusDefinition.StatusId is a StatusId
+    public StatusDefinition Status;   // a data asset (Game.Definitions); StatusDefinition.StatusId is a StatusId
     public int Duration;
     public void Apply(IEffectContext ctx) => ctx.ApplyStatus(Status.StatusId, 1, Duration);
 }
@@ -177,14 +177,14 @@ stats.AddModifier(new StatModifier(
     source: thisStatusInstance));   // removed via StatBlock.RemoveBySource when the status expires
 ```
 
-## Core vs Data placement for primitives
+## Core vs Definitions placement for primitives
 
 The rule is mechanical:
 
 - **`Game.Core`** — primitives that use only engine-agnostic types (`int`, `string`, IDs). `DamageEffect` needs only an `int`, so it lives here and is unit-testable without Unity.
-- **`Game.Data`** — primitives that reference Unity types or other assets (a `Sprite`, a `StatusDefinition`, a prefab). `ApplyStatusEffect` references a `StatusDefinition` asset, so it lives here.
+- **`Game.Definitions`** — primitives that reference Unity types or other assets (a `Sprite`, a `StatusDefinition`, a prefab). `ApplyStatusEffect` references a `StatusDefinition` asset, so it lives here.
 
-When unsure, put it in `Core` if it compiles there. Moving a primitive down to `Core` later is easy; pulling Unity out of `Data` is not.
+When unsure, put it in `Core` if it compiles there. Moving a primitive down to `Core` later is easy; pulling Unity out of `Definitions` is not.
 
 ## Definition → instance
 

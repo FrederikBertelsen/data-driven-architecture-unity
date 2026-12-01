@@ -4,7 +4,7 @@ Authoring UX is the one area worth investing heavily in — it is what makes con
 
 ## Use Tri-Inspector, fully
 
-**Tri-Inspector** (free, MIT, Unity 6.0+) provides most of what a content-heavy project needs. It ships its **attributes in a runtime assembly** — so `[Required]` works directly on `Game.Data` definitions — and its drawers/validators in an editor assembly.
+**Tri-Inspector** (free, MIT, Unity 6.0+) provides most of what a content-heavy project needs. It ships its **attributes in a runtime assembly** — so `[Required]` works directly on `Game.Definitions` definitions — and its drawers/validators in an editor assembly.
 
 | Need | Tri-Inspector feature |
 |---|---|

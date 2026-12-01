@@ -15,7 +15,7 @@ Same node model; only the **save scope** differs.
 
 ## Architecture
 
-**Layers:** `Game.Core` + `Game.Data` (no Runtime bridge — selection UI queries `ProgressionState`).
+**Layers:** `Game.Core` + `Game.Definitions` (no Runtime bridge — selection UI queries `ProgressionState`).
 
 ### `Game.Core`
 
@@ -46,7 +46,7 @@ public sealed class ProgressionState
 }
 ```
 
-### `Game.Data`
+### `Game.Definitions`
 
 - `ProgressionNodeDefinition` (SO): id, **requirements**, **cost** ([resources.md](resources.md)), **grants**.
 - **Requirements** are [`IRequirement`](#gamecore) (above) — a prerequisite-node check, a resource cost, a flag, or an `ICondition` adapted over `IProgressionContext`. See [content-model.md](../architecture/content-model.md), [objectives.md](objectives.md), [resources.md](resources.md).
