@@ -210,7 +210,9 @@ public interface ICondition { bool IsMet(IEffectContext ctx); }
 ```csharp
 public interface ITargeting { ITarget Resolve(IEffectContext ctx); }
 ```
-> **Area abilities need multiple targets.** The canonical `Resolve` picks the single **anchor** target. An area effect expands from it — the grid kit's spatial context provides the shape's cells (`AllOccupantsIn(shape)`), and the effect walks them. If a game genuinely needs a list, add a game-specific `IReadOnlyList<ITarget>` targeting interface; this canonical primitive stays single-target.
+> `Resolve` is side-effect free; the ability system sets `ctx.Target` to its result before applying effects.
+>
+> **Area abilities need multiple targets.** The canonical `Resolve` picks the single **anchor** target. An area effect expands from it by walking the shape's cells (`IShape.Cells(origin, facing)` above). If a game genuinely needs a list, add a game-specific `IReadOnlyList<ITarget>` targeting interface; this canonical primitive stays single-target.
 
 ### `ITrigger` — which event activates an ability
 ```csharp
@@ -248,6 +250,19 @@ public sealed class StatBlock
 This replaces the earlier `IModifier`/`IStatBlock` placeholder. See [kits/stats-and-modifiers.md](../kits/stats-and-modifiers.md).
 
 > **Identity wrappers** all follow one shape — `public readonly struct X { public readonly T Value; public X(T value) => Value = value; }` — for `StatId`, `StatusId`, `StatusTag`, `UnitId`, `ItemId`, `StackId`, `ResourceId`, `NodeId`, `ObjectiveId`, `GroupId`, `FactionId`, `TerrainId`, `BiomeId`, `UnitDefinitionRef`, `WorldEventRef`. Each kit page may show the fields only; the constructor is canonical.
+
+### `FlagStore` — shared named state
+```csharp
+public sealed class FlagStore
+{
+    public event Action<string> Changed;
+    public bool GetFlag(string key);
+    public void SetFlag(string key, bool value);
+    public int  GetCounter(string key);
+    public void Add(string key, int delta);
+}
+```
+Shared by [objectives](../kits/objectives.md), [progression](../kits/progression.md), dialog, and [world-interaction](../kits/world-interaction.md). It saves as one `"flags"` section; the owning service implements `ISaveable`.
 
 ## Persistence
 
@@ -346,7 +361,7 @@ public sealed class DisableHandle : IDisposable
 
 Canonical one-line signatures for the [kit](../kits/README.md) types. This index is **partial** — full definitions are on each kit page.
 
-**Grid** ([grid-and-spatial](../kits/grid-and-spatial.md)): `Coord { int X, Y }` · `Direction` (4/8-way enum) · `IGridSpace` (`Width`, `Height`, `InBounds`, `IsWalkable`, `IsBlocked`) · `ITerrain` · `INavGrid` · `IOccupancy` · `IShape.Cells(origin, facing)` · `PathResult { bool Found; IReadOnlyList<Coord> Cells }` · `GridMap` · `OccupancyGrid`.
+**Grid** ([grid-and-spatial](../kits/grid-and-spatial.md)): `Coord { int X, Y }` · `Direction` (4/8-way enum) · `TerrainId` · `IGridSpace` (`Width`, `Height`, `InBounds`, `IsWalkable`, `IsBlocked`) · `ITerrain` · `INavGrid` · `IOccupancy` · `ISpatialContext` · `IShape.Cells(origin, facing)` · `PathResult { bool Found; IReadOnlyList<Coord> Cells }` · `GridMap` · `OccupancyGrid`.
 
 **Stats** ([stats-and-modifiers](../kits/stats-and-modifiers.md)): `StatId { string Value }` · `StatOp` (enum) · `StatModifier { StatId, StatOp, int, object }` · `StatBlock` (`Get`, `SetBase`, `AddModifier`, `RemoveBySource`).
 
@@ -362,7 +377,7 @@ Canonical one-line signatures for the [kit](../kits/README.md) types. This index
 
 **Resources** ([resources](../kits/resources.md)): `ResourceId { string Value }` · `Cost { ResourceId, int }` · `ResourcePool` · `Flow { ResourceId, int PerTurn }`.
 
-**Objectives** ([objectives](../kits/objectives.md)): `ObjectiveId { string Value }` · `Objective { Progress, Target }` · `ObjectiveTracker` · `FlagStore`.
+**Objectives** ([objectives](../kits/objectives.md)): `ObjectiveId { string Value }` · `GroupId { string Value }` · `UnitGroup` · `Objective { Progress, Target }` · `ObjectiveTracker`. (`FlagStore` is shared — see above.)
 
 **Progression** ([progression](../kits/progression.md)): `NodeId { string Value }` · `IRequirement` · `IProgressionContext` · `ProgressionState`.
 

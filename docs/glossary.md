@@ -33,6 +33,9 @@ A marker interface for anything an effect can act on. Concrete targets implement
 **`ITrigger`**
 A marker type naming *what activates* a definition — an ability trigger (`OnCast`, `OnHit`) or a world-interaction trigger (`OnInteract`, `OnEnter`, `OnExit`, `OnTouch`, `EveryStep`). Systems dispatch by concrete type.
 
+**`FlagStore`**
+The shared named state (flags + counters) read and written by objectives, progression, dialog, and world-interaction. Saves as one `"flags"` section; canonical in [appendix/core-types.md](appendix/core-types.md#flagstore-shared-named-state).
+
 **Stable ID**
 A unique, human-readable string identifying a content item (`fireball`, `goblin_chief`). Used instead of GUIDs or paths. Locked once content references it.
 

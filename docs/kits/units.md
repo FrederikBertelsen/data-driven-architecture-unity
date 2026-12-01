@@ -54,7 +54,7 @@ public sealed class UnitRegistry
 }
 ```
 
-**The registry is the single authority for position and facing.** It owns (or is given) the Core `GridMap` + `OccupancyGrid` ([grid-and-spatial.md](grid-and-spatial.md)); `Unit.Position`/`Unit.Facing` are private-set and change only through `Unit.MoveTo`/`Unit.Face`, which only `UnitRegistry` calls. Data and Runtime never touch them. Facing is what [world-interaction](world-interaction.md) uses for `OnInteract`.
+**The registry is the single authority for position and facing.** The Runtime `TilemapReader` builds the Core `GridMap` + `OccupancyGrid` ([grid-and-spatial.md](grid-and-spatial.md)) at load and hands them to `UnitRegistry`, which owns both. `Unit.Position`/`Unit.Facing` are private-set and change only through `Unit.MoveTo`/`Unit.Face` — internal to Core, called by the registry (and by spatial/world effects through their context extensions, never directly). Data and Runtime never touch them. Facing is what [world-interaction](world-interaction.md) uses for `OnInteract`.
 
 ### `Game.Data`
 
@@ -72,6 +72,7 @@ public sealed class UnitRegistry
 - **Abilities** are the composition primitives from the [content model](../architecture/content-model.md), attached via the definition.
 - **Containers** ([containers.md](containers.md)) and **resource pools** ([resources.md](resources.md)) attach to a unit (keyed by `UnitId`) when those kits are adopted — they are not fields on `Unit` itself.
 - **Turn manager** ([turn-and-phase.md](turn-and-phase.md)) iterates the registry; **targeting** resolves to units; **effects** act via `IEffectContext`.
+- **Save** — the map/encounter service owns unit state and implements `ISaveable` (key `"units"`): each unit's id, definition ref, faction, position, facing, stats, statuses, alive, attachments. The grid's occupancy save stores cell→`UnitId` only; unit contents live here. See [systems/save.md](../systems/save.md).
 
 ## Lifecycle & identity
 

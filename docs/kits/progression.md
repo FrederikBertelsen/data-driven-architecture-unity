@@ -28,7 +28,7 @@ public readonly struct NodeId
 
 public interface IProgressionContext   // what requirements read, and what TryUnlock mutates
 {
-    bool GetFlag(string key);          // FlagStore (objectives.md)
+    bool GetFlag(string key);          // shared FlagStore (core-types.md)
     bool HasItem(ItemId item, int qty);// containers.md
     int  Resource(ResourceId r);       // resources.md
     bool IsUnlocked(NodeId id);        // prerequisites
@@ -60,7 +60,7 @@ A definition can declare `RequiresNode`; the selection/catalog queries `Progress
 
 - **Requirements** = conditions + resources + flags (nothing new).
 - **Grants** touch the catalog (make a unit/ability/item available), stats, flags, resources.
-- **Meta save** stores unlocked nodes separately from the run save.
+- **Meta save** stores unlocked nodes as an `ISaveable` section (key `"progression"`), separate from the run save; flags live in the shared `"flags"` section.
 - **Objectives** ([objectives.md](objectives.md)) can be a requirement ("complete mission 3 → unlock").
 
 ## Not

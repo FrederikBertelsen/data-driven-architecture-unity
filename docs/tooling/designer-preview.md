@@ -18,7 +18,7 @@ Content is data, and data is invisible. Preview tooling is the content author's 
 |---|---|
 | [grid-and-spatial](../kits/grid-and-spatial.md) | the Tilemap *is* the view; add a **walkability / LOS overlay** toggle |
 | [generation](../kits/generation.md) | **"Generate preview"** (render a map) + validation result; **roll N** for a distribution |
-| [containers](../kits/containers.md) | roll a **loot table** ([generation](../kits/generation.md)) **N** times → distribution |
+| [containers](../kits/containers.md) | stack contents + capacity/slot usage (loot-table distributions live with [generation](../kits/generation.md)) |
 | [effects-and-statuses](../kits/effects-and-statuses.md) | **plain-English summary** ("on actor start: 2×stacks damage; 3 turns; stacks to 5") + apply-to-dummy |
 | [stats-and-modifiers](../kits/stats-and-modifiers.md) | computed value **+ modifier breakdown** (`base 10 +5 (item) ×1.2 (buff) = 18`) |
 | [spawners-and-waves](../kits/spawners-and-waves.md) | text timeline ("round 1: 5 goblins; round 2: 8…") |

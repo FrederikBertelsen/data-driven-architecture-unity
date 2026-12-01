@@ -84,7 +84,7 @@ public sealed class OccupancyGrid : IOccupancy        // who is where (Core)
 }
 ```
 
-`GridMap` and `OccupancyGrid` are **Core state**; the Runtime `TilemapReader` builds them at load and [`UnitRegistry`](units.md) owns the occupancy instance. Who occupies a cell is separate from the terrain — navigation that must path around units takes the `IOccupancy` alongside the grid.
+`GridMap` and `OccupancyGrid` are **Core state**; the Runtime `TilemapReader` builds them at load and hands them to [`UnitRegistry`](units.md), which owns both. Who occupies a cell is separate from the terrain — navigation that must path around units takes the `IOccupancy` alongside the grid.
 
 `MapNavigation` (static) provides the algorithms:
 - `FindPath(INavGrid grid, Coord from, Coord to, IOccupancy occupancy = null)` — A*, 8-neighbour, integer costs from `ITerrain.MoveCost`, deterministic neighbour order; pass `occupancy` to path around units, or `null` to ignore them.
@@ -117,7 +117,8 @@ Keep an **optional build/CI bake** (Tilemap → `MapDefinition`) **only for head
 
 ## Composition
 
-- **Targeting** gains spatial implementations (`NearestEnemy`, `InRange(shape)` anchor) — this is where **AoE** lands: the effect expands from the anchor over `AllOccupantsIn(shape)`.
+- **Targeting** gains spatial implementations (`NearestEnemy`, `InRange(shape)` anchor).
+- **AoE lives in the effect, not `ITargeting`** — an area effect walks the shape's cells from the anchor (`IShape.Cells`); the canonical targeting primitive stays single-target.
 - **Effects** act on space through a spatial context extension (`ISpatialContext : IEffectContext`) adding `MoveTo(coord)` and `Knockback(dir, n)`; the base `ctx.Push` stays in [appendix/core-types.md](../appendix/core-types.md).
 - **Pathfinding** is a pure query; movement is a system that consumes a path and advances a unit (see [turn-and-phase.md](turn-and-phase.md)).
 - **Units** ([units.md](units.md)) occupy the grid; the occupancy layer is the bridge.

@@ -179,18 +179,18 @@ A page is *trigger + conditions + effects*. `[SerializeReference]` and the asset
 - `MapEventController` — a scene component referencing a `WorldEventDefinition`, with its cell (or owning `UnitId`); registers with the `WorldEventIndex` at `scope.Enter()`, like the grid kit's `TilemapReader`. Draws a gizmo. No graph editor.
 - `WorldEventRunner` — drains `WorldEventResult`s; plays dialog (`DialogService`/Ink), audio, shop UI, and encounter transitions; holds input claims while a blocking sequence runs.
 - `InteractionPromptView` — the "talk / open" prompt over the facing cell.
-- `UnityWorldEventContext` — implements `IWorldEventContextFactory`/`IWorldEventContext` over `UnitRegistry`, `WorldEventState`, `FlagStore`, `ObjectiveTracker`, `Container`, `ResourcePool`, and the presentation sinks.
+- `UnityWorldEventContext` — implements `IWorldEventContextFactory`/`IWorldEventContext` over `UnitRegistry`, `WorldEventState`, and the shared `FlagStore`; the optional kits (`ObjectiveTracker`, `Container`, `ResourcePool`) are added only when adopted. The presentation sinks go with it.
 
 ## Composition
 
 - **Grid & units** — cells, passability, and occupancy come from [grid-and-spatial.md](grid-and-spatial.md); movement goes through [`UnitRegistry`](units.md) (`TryMove`/`Face`). Trigger detection reads cells and occupancy — **never** Unity colliders.
 - **Effects, conditions, triggers** — reused as-is. World-only effects and conditions implement `IEffect`/`ICondition` and cast `ctx` to `IWorldEventContext`.
-- **Flags & objectives** — the context's `GetFlag`/`SetFlag`/`AddCounter` are backed by `FlagStore` (`GetFlag`/`SetFlag`/`Add`, [objectives.md](objectives.md)); objectives by `ObjectiveTracker.Advance` (add an `AdvanceObjective(ObjectiveId, int)` context method when the objectives kit is adopted). Ink writes flags too, so a conversation can open a door.
+- **Flags & objectives** — the context's `GetFlag`/`SetFlag`/`AddCounter` are backed by the shared `FlagStore` (`GetFlag`/`SetFlag`/`Add`, [appendix/core-types.md](../appendix/core-types.md#flagstore-shared-named-state)); objectives by `ObjectiveTracker.Advance` (add an `AdvanceObjective(ObjectiveId, int)` context method when the objectives kit is adopted). Ink writes flags too, so a conversation can open a door.
 - **Containers & resources** — when those kits are adopted, add `HasItem`/`GiveItem`/`ConsumeItem` and `TrySpend` as one-line context methods. Chests, shops, and costs reuse the same `ItemId`/`Cost` types.
 - **Dialog** — a `ShowDialog` intent carries a dialog id; the `WorldEventRunner` resolves it through the catalog to an `InkFile` (and an optional knot) and calls `DialogService.Run` (an overload that starts at that knot). Text is resolved by the Unity Localization package; no dialogue text in the event asset. See [systems/dialog.md](../systems/dialog.md).
 - **Turn & battle** — `MoveCommand`/`InteractCommand` reuse the foundation `ICommand` marker ([turn-and-phase.md](turn-and-phase.md)); only one system consumes a given command — the world system owns these two, `TurnManager` owns battle commands (`Attack`, `EndTurn`, …). `StartEncounter` queues a battle transition, the scope pushes the battle scope, and the map resumes afterwards.
 - **Input** — the input system ([systems/input.md](../systems/input.md)) produces `MoveCommand`/`InteractCommand`; the world system consumes them. Commands are sim inputs, so replay stays command-driven.
-- **Save** — `WorldEventState` owns `Once`/page state; flags, containers, objectives, and Ink save their own sections. See [systems/save.md](../systems/save.md).
+- **Save** — `WorldEventState` owns `Once`/page state (key `"world-events"`); flags live in the shared `"flags"` section, containers/objectives/Ink in theirs. See [systems/save.md](../systems/save.md).
 - **Events vs the bus** — the sim's output is `WorldEventResult`, the world analogue of `SimEvent`. The [EventBus](../architecture/events.md) stays for cross-cutting signals (`WorldEventCompleted` for UI, achievements, analytics). A system translates one to the other.
 
 ## Determinism

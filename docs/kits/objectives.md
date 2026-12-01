@@ -60,15 +60,9 @@ public sealed class ObjectiveTracker
     public event Action<ObjectiveId> Completed;
 }
 
-public sealed class FlagStore           // arbitrary named game state
-{
-    public event Action<string> Changed;   // for event-driven objectives
-    public bool GetFlag(string key);
-    public void SetFlag(string key, bool value);
-    public int  GetCounter(string key);
-    public void Add(string key, int delta);
-}
 ```
+
+Flags and counters come from the **shared `FlagStore`** ([appendix/core-types.md](../appendix/core-types.md#flagstore-shared-named-state)) — objectives read/write it, and so do dialog, progression, and world-interaction.
 
 ### `Game.Data`
 
@@ -82,7 +76,7 @@ public sealed class FlagStore           // arbitrary named game state
 - **Flags** are the generic state store that conditions, **dialog (Ink)**, and progression read/write. Ink sets a flag → an objective reads it. See [systems/dialog.md](../systems/dialog.md).
 - **Rewards** grant resources/items/unlocks on completion.
 - **Win/lose** = objectives that end the run/scope.
-- **Save** serializes progress + flags as an `ISaveable` section (key `"objectives"`); flags are the same store dialog and progression read.
+- **Save** — objective progress saves as an `ISaveable` section (key `"objectives"`); flags live in the shared `"flags"` section, read by dialog, progression, and world-interaction.
 
 ## Not
 

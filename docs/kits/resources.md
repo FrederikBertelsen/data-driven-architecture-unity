@@ -64,7 +64,7 @@ A `ResourcePool` is owned by *whatever*: a unit (mana), a faction (gold), or the
 - **Turn phases** ([turn-and-phase.md](turn-and-phase.md)) apply `Flow`s: `+2 gold/turn`, `−1 food/turn`.
 - **Effects** grant/spend resources.
 - **Objectives** ([objectives.md](objectives.md)) track thresholds ("bank 500 gold").
-- **Save** serializes pools. Events: `ResourceChanged`.
+- **Save** serializes pools as an `ISaveable` section (key `"resources"`). Events: `ResourceChanged`.
 
 ## Not
 

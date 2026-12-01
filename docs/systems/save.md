@@ -126,7 +126,8 @@ Rules:
   "Version": 3,
   "Sections": {
     "inventory": { "Items": [ ... ] },
-    "progression": { "Flags": { ... } },
+    "flags": { "doorOpened": true, "goldBanked": 340 },
+    "progression": { "Unlocked": [ ... ] },
     "dialog": { "StoryState": "..." }
   }
 }

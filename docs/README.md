@@ -15,7 +15,7 @@ A way to structure a Unity game so that:
 ## Reading order
 
 1. **[principles.md](principles.md)** — the mental model everything else derives from. Read first.
-2. **Start a game** — [onboarding/game-design-doc.md](onboarding/game-design-doc.md) (write the GDD) → [onboarding/agent-setup.md](onboarding/agent-setup.md) (generate the agent setup) → [new-game-setup.md](new-game-setup.md) (the project skeleton).
+2. **Start a game** — [onboarding/game-design-doc.md](onboarding/game-design-doc.md) (write the GDD) → [new-game-setup.md](new-game-setup.md) (the project skeleton) → [onboarding/agent-setup.md](onboarding/agent-setup.md) (generate the agent setup in the project).
 3. **Architecture** — the structural decisions:
    - [game-shapes.md](architecture/game-shapes.md) — how genres map onto the architecture (axes, matrix, limits)
    - [assemblies-and-folders.md](architecture/assemblies-and-folders.md)
