@@ -64,7 +64,7 @@ public interface IScope
 public sealed class BattleScope : IScope
 {
     private readonly RootScope _root;
-    private readonly List<IUpdatable> _ticks = new();
+    private readonly List<ITickable> _ticks = new();
 
     public BattleGrid Grid { get; }
     public BattleService Battle { get; }
@@ -80,13 +80,13 @@ public sealed class BattleScope : IScope
     public void Exit()  { /* unload scene, dispose services */ }
     public void Tick(float dt)
     {
-        for (int i = 0; i < _ticks.Count; i++) _ticks[i].Update(dt);
+        for (int i = 0; i < _ticks.Count; i++) _ticks[i].Tick(dt);
     }
 
     // Register a service for per-frame updates, automatically.
     private T Track<T>(T service) where T : class
     {
-        if (service is IUpdatable u) _ticks.Add(u);
+        if (service is ITickable u) _ticks.Add(u);
         return service;
     }
 }
@@ -172,15 +172,15 @@ The cost is more lines. That cost is small and fixed; the cost of invisible wiri
 
 There is exactly **one** update source: `ScopeStack.Tick`, called from `GameBootstrap.Update`. It checks `GameClock.Paused` in that one place.
 
-Services that are not MonoBehaviours implement `IUpdatable`:
+Services that are not MonoBehaviours implement `ITickable`:
 
 ```csharp
-public interface IUpdatable { void Update(float dt); }
+public interface ITickable { void Tick(float dt); }
 ```
 
 Who registers them: **whoever constructs them**, via `Track()` (above). Creation and registration are the same act, so nothing can be forgotten.
 
-MonoBehaviours use Unity's own `Update` normally. Only register a MonoBehaviour as `IUpdatable` if it must be **pause-gated** by the stack.
+MonoBehaviours use Unity's own `Update` normally. A MonoBehaviour **may** implement `ITickable` and register via `Track()` when it must be **pause-gated** by the stack (or cheaply culled per frame); its `Tick` is driven by the `SceneRoot`/`ScopeStack`, not by Unity's `Update` message. `ITickable`'s method is `Tick`, not `Update`, precisely so it can never be mistaken for — or silently shadow — a Unity message.
 
 **Pause** is owned by `GameClock` alone:
 
@@ -206,7 +206,7 @@ public sealed class GameClock
 ```csharp
 public sealed class SceneRoot : MonoBehaviour
 {
-    private readonly List<IUpdatable> _ticks = new();
+    private readonly List<ITickable> _ticks = new();
 
     public void Initialize(RootScope root)
     {
@@ -216,10 +216,10 @@ public sealed class SceneRoot : MonoBehaviour
 
     public T Track<T>(T service) where T : class
     {
-        if (service is IUpdatable u) _ticks.Add(u);
+        if (service is ITickable u) _ticks.Add(u);
         return service;
     }
-    public void Tick(float dt) { for (int i = 0; i < _ticks.Count; i++) _ticks[i].Update(dt); }
+    public void Tick(float dt) { for (int i = 0; i < _ticks.Count; i++) _ticks[i].Tick(dt); }
 }
 ```
 
@@ -263,7 +263,7 @@ public sealed class Npc : SceneActor
 Notes:
 - **No static access.** Dependencies flow down from the scope → `SceneRoot` → actors.
 - Injection happens **once** at scene load, not per frame.
-- A scene's `SceneRoot` ticks its `IUpdatable` actors, so they stay pause-gated through the same `ScopeStack` path.
+- A scene's `SceneRoot` ticks its `ITickable` actors, so they stay pause-gated through the same `ScopeStack` path.
 - Registering an actor for ticking is explicit: `scene.Track(this)` inside `OnActorInitialized`, only when it needs per-frame work.
 
 ## Where does a service live?
@@ -291,8 +291,8 @@ every frame
   └─ stack.Tick(dt)
        └─ if clock.Paused → skip
        └─ each active scope.Tick(dt)
-            └─ scope ticks its IUpdatables
-            └─ scene scope ticks its SceneRoot, which ticks scene IUpdatables
+            └─ scope ticks its ITickables
+            └─ scene scope ticks its SceneRoot, which ticks scene ITickables
 
 on transition
   └─ stack.Pop(oldScope)               → scope.Exit()  (dispose services, unload scene)

@@ -183,10 +183,10 @@ public sealed class RootScope
 }
 ```
 
-**`Bootstrap/IScope.cs`** and **`Bootstrap/IUpdatable.cs`**:
+**`Bootstrap/IScope.cs`** and **`Bootstrap/ITickable.cs`**:
 ```csharp
 public interface IScope { void Enter(); void Exit(); void Tick(float dt); }
-public interface IUpdatable { void Update(float dt); }
+public interface ITickable { void Tick(float dt); }
 ```
 
 **`Bootstrap/GameClock.cs`** — the single pause owner:
@@ -223,7 +223,7 @@ public sealed class ScopeStack
 ```csharp
 public sealed class SceneRoot : MonoBehaviour
 {
-    private readonly List<IUpdatable> _ticks = new();
+    private readonly List<ITickable> _ticks = new();
 
     public void Initialize(RootScope root)
     {
@@ -233,10 +233,10 @@ public sealed class SceneRoot : MonoBehaviour
 
     public T Track<T>(T service) where T : class
     {
-        if (service is IUpdatable u) _ticks.Add(u);
+        if (service is ITickable u) _ticks.Add(u);
         return service;
     }
-    public void Tick(float dt) { for (int i = 0; i < _ticks.Count; i++) _ticks[i].Update(dt); }
+    public void Tick(float dt) { for (int i = 0; i < _ticks.Count; i++) _ticks[i].Tick(dt); }
 }
 
 public abstract class SceneActor : MonoBehaviour
@@ -337,7 +337,7 @@ Do not write a custom test runner.
 - [ ] Folder structure created; `Content/` separate from code.
 - [ ] Four code assemblies + test assemblies created with the correct reference directions.
 - [ ] `.gitignore` / `.gitattributes` / LFS in place; `.meta` files committed; headless test `.csproj` un-ignored.
-- [ ] `RootScope`, `GameClock`, `ScopeStack`, `IScope`, `IUpdatable`, `SceneRoot`, `SceneActor`, `GameBootstrap` exist and the bootstrap scene runs.
+- [ ] `RootScope`, `GameClock`, `ScopeStack`, `IScope`, `ITickable`, `SceneRoot`, `SceneActor`, `GameBootstrap` exist and the bootstrap scene runs.
 - [ ] `ContentCatalog` + `ContentSync` `AssetPostprocessor` exist; the catalog asset is assigned to `GameBootstrap`.
 - [ ] One content type works end-to-end (definition → effect → drawer → instance → studio window → catalog).
 - [ ] Validation layers + build gate in place.

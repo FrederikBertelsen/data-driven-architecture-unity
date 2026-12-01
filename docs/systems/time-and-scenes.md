@@ -10,7 +10,7 @@ There is exactly one update source: `ScopeStack.Tick`, called from `GameBootstra
 private void Update() => _stack.Tick(Time.deltaTime);
 ```
 
-Services tick through `IUpdatable`, registered at construction (see [runtime-composition.md](../architecture/runtime-composition.md)). MonoBehaviours use Unity's own `Update` normally.
+Services tick through `ITickable` (`void Tick(float dt)`), registered at construction (see [runtime-composition.md](../architecture/runtime-composition.md)). MonoBehaviours use Unity's own `Update` normally; a MonoBehaviour can also implement `ITickable` and register via `Track()` to be pause-gated, in which case the stack drives its `Tick` — never Unity's `Update` message.
 
 ## Pause — one owner
 
