@@ -4,7 +4,7 @@ Who acts, when, in what order — and how the sim advances in discrete steps.
 
 ## Why
 
-The core architecture ticks every frame (`ScopeStack` + `IUpdatable`), which is the wrong shape for "one actor acts at a time." Turn-based grid games need an explicit turn/phase model.
+The core architecture ticks every frame (`ScopeStack` + `ITickable`), which is the wrong shape for "one actor acts at a time." Turn-based grid games need an explicit turn/phase model.
 
 ## Two shapes, one model
 
@@ -104,7 +104,7 @@ public sealed class TurnManager
 
 ## How it sits with `ScopeStack`
 
-The `ScopeStack`/`IUpdatable` loop still drives the **view** and the turn manager's *driver* — but the sim advances only in discrete `Step()` calls, not per frame. Real-time games skip this kit and use the tick loop directly.
+The `ScopeStack`/`ITickable` loop still drives the **view** and the turn manager's *driver* — but the sim advances only in discrete `Step()` calls, not per frame. Real-time games skip this kit and use the tick loop directly.
 
 ## Not
 

@@ -75,13 +75,13 @@ The single MonoBehaviour entry point in the bootstrap scene. Creates `RootScope`
 Where services are wired by hand (`new`). The explicit replacement for a DI container.
 
 **`SceneRoot`**
-A per-scene MonoBehaviour that receives `RootScope` from the scope that loaded the scene, then injects every `SceneActor` in the scene. Also ticks scene-level `IUpdatable`s.
+A per-scene MonoBehaviour that receives `RootScope` from the scope that loaded the scene, then injects every `SceneActor` in the scene. Also ticks scene-level `ITickable`s.
 
 **`SceneActor`**
 A base MonoBehaviour for scene objects. Receives dependencies once via `Init(root, scene)` and overrides `OnActorInitialized`.
 
-**`IUpdatable`**
-The interface for non-MonoBehaviour services (and pause-gated actors) that need a per-frame tick. Registered at construction via `Track()`; ticked by the owning scope or `SceneRoot`.
+**`ITickable`**
+The interface for anything that needs a per-frame tick — plain-C# services and MonoBehaviours alike. The method is `Tick(float dt)`, deliberately **not** `Update` (Unity reserves that name for its own message on MonoBehaviours). Registered at construction via `Track()`; ticked by the owning scope or `SceneRoot`.
 
 **`Track()`**
 The scope/`SceneRoot` helper that registers a service for ticking at the moment it is constructed, so registration cannot be forgotten.

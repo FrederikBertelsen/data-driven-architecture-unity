@@ -18,10 +18,11 @@ public interface IScope
 }
 ```
 
-### `IUpdatable`
+### `ITickable`
 ```csharp
-public interface IUpdatable { void Update(float dt); }
+public interface ITickable { void Tick(float dt); }
 ```
+The per-frame tick, driven by the architecture (the owning scope or `SceneRoot`), not by Unity's `Update` message. The method is `Tick`, not `Update` — a parameterized `Update` is illegal on a MonoBehaviour.
 
 ### `GameClock` — the single pause owner
 ```csharp
@@ -95,7 +96,7 @@ public sealed class ScopeStack
 ```csharp
 public sealed class SceneRoot : MonoBehaviour
 {
-    private readonly List<IUpdatable> _ticks = new();
+    private readonly List<ITickable> _ticks = new();
 
     // Called by the scope that loaded this scene, after the load completes.
     public void Initialize(RootScope root)
@@ -106,13 +107,13 @@ public sealed class SceneRoot : MonoBehaviour
 
     public T Track<T>(T service) where T : class
     {
-        if (service is IUpdatable u) _ticks.Add(u);
+        if (service is ITickable u) _ticks.Add(u);
         return service;
     }
 
     public void Tick(float dt)
     {
-        for (int i = 0; i < _ticks.Count; i++) _ticks[i].Update(dt);
+        for (int i = 0; i < _ticks.Count; i++) _ticks[i].Tick(dt);
     }
 }
 ```

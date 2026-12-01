@@ -99,7 +99,7 @@ public sealed class CraftingService
 Crafting = new CraftingService(root.Bus);
 ```
 
-4. **If it needs per-frame work**, implement `IUpdatable` and register it via `Track()` at construction (see [runtime-composition.md](../architecture/runtime-composition.md#ticking-one-source-one-pause)).
+4. **If it needs per-frame work**, implement `ITickable` and register it via `Track()` at construction (see [runtime-composition.md](../architecture/runtime-composition.md#ticking-one-source-one-pause)).
 
 5. **Expose events** for consumers (local `event` preferred; bus for cross-cutting).
 
@@ -117,7 +117,7 @@ Only when a group of services and scenes has a genuinely different lifetime.
 public sealed class ArenaScope : IScope
 {
     private readonly RootScope _root;
-    private readonly List<IUpdatable> _ticks = new();
+    private readonly List<ITickable> _ticks = new();
     public ArenaService Arena { get; }
 
     public ArenaScope(RootScope root)
@@ -128,9 +128,9 @@ public sealed class ArenaScope : IScope
 
     public void Enter() { /* load scene, spawn */ }
     public void Exit()  { /* unload, dispose */ }
-    public void Tick(float dt) { for (int i = 0; i < _ticks.Count; i++) _ticks[i].Update(dt); }
+    public void Tick(float dt) { for (int i = 0; i < _ticks.Count; i++) _ticks[i].Tick(dt); }
 
-    private T Track<T>(T s) where T : class { if (s is IUpdatable u) _ticks.Add(u); return s; }
+    private T Track<T>(T s) where T : class { if (s is ITickable u) _ticks.Add(u); return s; }
 }
 ```
 
