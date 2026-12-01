@@ -172,7 +172,7 @@ The cost is more lines. That cost is small and fixed; the cost of invisible wiri
 
 There is exactly **one** update source: `ScopeStack.Tick`, called from `GameBootstrap.Update`. It checks `GameClock.Paused` in that one place.
 
-Services that are not MonoBehaviours implement `ITickable`:
+Any service or actor that needs a per-frame tick implements `ITickable`:
 
 ```csharp
 public interface ITickable { void Tick(float dt); }
@@ -180,7 +180,7 @@ public interface ITickable { void Tick(float dt); }
 
 Who registers them: **whoever constructs them**, via `Track()` (above). Creation and registration are the same act, so nothing can be forgotten.
 
-MonoBehaviours use Unity's own `Update` normally. A MonoBehaviour **may** implement `ITickable` and register via `Track()` when it must be **pause-gated** by the stack; its `Tick` is driven by the `SceneRoot`/`ScopeStack`, not by Unity's `Update` message. `ITickable`'s method is `Tick`, not `Update`, precisely so it can never be mistaken for — or silently shadow — a Unity message.
+The method is `Tick`, **not** `Update` — a parameterized `Update` is illegal on a MonoBehaviour (Unity reserves that name for its own message). A MonoBehaviour may implement `ITickable` and register via `Track()` when it must be **pause-gated** by the stack; its `Tick` is driven by the owning scope / `SceneRoot`, not by Unity's `Update`.
 
 **Pause** is owned by `GameClock` alone:
 

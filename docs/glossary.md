@@ -84,7 +84,7 @@ A per-scene MonoBehaviour that receives `RootScope` from the scope that loaded t
 A base MonoBehaviour for scene objects. Receives dependencies once via `Init(root, scene)` and overrides `OnActorInitialized`.
 
 **`ITickable`**
-`void Tick(float dt)` — the interface for non-MonoBehaviour services (and pause-gated actors) that need a per-frame tick. Registered at construction via `Track()`; ticked by the owning scope or `SceneRoot`. Named `Tick` (not `Update`) so it can never collide with Unity's own `Update` message.
+The interface for anything that needs a per-frame tick — plain-C# services and MonoBehaviours alike. The method is `Tick(float dt)`, deliberately **not** `Update` (Unity reserves that name for its own message on MonoBehaviours). Registered at construction via `Track()`; ticked by the owning scope or `SceneRoot`.
 
 **`Track()`**
 The scope/`SceneRoot` helper that registers a service for ticking at the moment it is constructed, so registration cannot be forgotten.

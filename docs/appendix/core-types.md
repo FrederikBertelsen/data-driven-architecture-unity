@@ -22,6 +22,7 @@ public interface IScope
 ```csharp
 public interface ITickable { void Tick(float dt); }
 ```
+The per-frame tick, driven by the architecture (the owning scope or `SceneRoot`), not by Unity's `Update` message. The method is `Tick`, not `Update` — a parameterized `Update` is illegal on a MonoBehaviour.
 
 ### `GameClock` — the single pause owner
 ```csharp
