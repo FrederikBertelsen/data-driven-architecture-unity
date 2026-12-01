@@ -33,10 +33,13 @@ public sealed class DialogService
 
     public DialogService(LocalizationService loc) => _loc = loc;
 
-    public void Run(InkFile file)
+    public void Run(InkFile file) => Run(file, knot: null);
+
+    public void Run(InkFile file, string knot)
     {
         _story = new Story(file.storyJson);
         BindExternalFunctions(_story);
+        if (!string.IsNullOrEmpty(knot)) _story.ChoosePathString(knot);
         Advance();
     }
 

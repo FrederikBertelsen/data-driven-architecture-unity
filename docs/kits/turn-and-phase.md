@@ -78,7 +78,7 @@ public sealed class TurnManager
 
 **`SimEvent`** — the sim's ordered output (`SimEventKind`): `Spawned`, `Moved`, `Damaged`, `Died`, `StatusApplied`. The view plays them back; tests assert on them.
 
-**Two vocabularies, deliberately.** The **event log** (`SimEvent`) is the sim's output. The **bus events** ([events.md](../architecture/events.md) — `UnitSpawned`, `UnitDied`, `ItemPickedUp`, `ResourceChanged` from the optional resources kit) are cross-cutting signals systems publish for UI, objectives, and audio. A system translates one to the other (a `Moved` sim event → a `UnitMoved` bus event). The foundation event log stays free of optional-kit types.
+**Two vocabularies, deliberately.** The **event log** (`SimEvent`) is the sim's output. The **bus events** ([events.md](../architecture/events.md) — `UnitSpawned`, `UnitMoved`, `UnitFaced`, `UnitDied`, `ItemPickedUp`, `ResourceChanged` from the optional resources kit) are cross-cutting signals systems publish for UI, objectives, and audio. A system translates one to the other (a `Moved` sim event → a `UnitMoved` bus event). The foundation event log stays free of optional-kit types.
 
 ## Composition
 

@@ -164,7 +164,7 @@ public sealed class WorldEventDefinition : ScriptableObject, IDefinition, IWorld
     public List<WorldEventPage> Pages = new();
 
     private List<IWorldEventPage> _pages = new();
-    private void OnEnable() => _pages = Pages.ConvertAll(p => (IWorldEventPage)p);  // project once
+    private void OnEnable() => _pages = Pages.ConvertAll(p => (IWorldEventPage)p);  // definitions are immutable at runtime; rebuilt on enable
 
     string IDefinition.Id => Id;
     WorldEventRef IWorldEventDefinition.Id => new WorldEventRef(Id);
