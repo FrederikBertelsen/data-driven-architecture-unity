@@ -94,9 +94,9 @@ Right-click each code folder → **Create → Assembly Definition**. Name and co
 
 | Assembly | Folder | References | Must NOT reference |
 |---|---|---|---|
-| `Game.Core` | `Code/Core/` | *(none — no Unity)* | UnityEngine, UnityEditor, Definitions, Runtime, Editor |
-| `Game.Definitions` | `Code/Definitions/` | `Game.Core`, Tri-Inspector attributes | Runtime, Editor |
-| `Game.Runtime` | `Code/Runtime/` | `Game.Core`, `Game.Definitions` | Editor |
+| `Game.Core` | `Code/Core/` | *(none — no Unity)* | UnityEngine, UnityEditor, Game.Definitions, Game.Runtime, Game.Editor |
+| `Game.Definitions` | `Code/Definitions/` | `Game.Core`, Tri-Inspector attributes | Game.Runtime, Game.Editor |
+| `Game.Runtime` | `Code/Runtime/` | `Game.Core`, `Game.Definitions` | Game.Editor |
 | `Game.Editor` | `Code/Editor/` | `Game.Core`, `Game.Definitions`, `Game.Runtime` | — |
 | `Game.Tests.EditMode` | `Assets/Tests/EditMode/` | all | — |
 | `Game.Tests.PlayMode` | `Assets/Tests/PlayMode/` | all | — |

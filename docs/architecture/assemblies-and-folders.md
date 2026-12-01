@@ -6,9 +6,9 @@ The assembly definitions are the architecture. They define the layers, and the c
 
 | Assembly | Contains | References | Must NOT reference |
 |---|---|---|---|
-| `Game.Core` | Domain/simulation logic, pure C# | *(nothing Unity)* | UnityEngine, UnityEditor, Definitions, Runtime, Editor |
-| `Game.Definitions` | ScriptableObject definitions, `[SerializeReference]` effect types | `Game.Core`, Tri-Inspector attributes | Runtime, Editor |
-| `Game.Runtime` | MonoBehaviours, views, scopes, services | `Game.Core`, `Game.Definitions` | Editor |
+| `Game.Core` | Domain/simulation logic, pure C# | *(nothing Unity)* | UnityEngine, UnityEditor, Game.Definitions, Game.Runtime, Game.Editor |
+| `Game.Definitions` | ScriptableObject definitions, `[SerializeReference]` effect types | `Game.Core`, Tri-Inspector attributes | Game.Runtime, Game.Editor |
+| `Game.Runtime` | MonoBehaviours, views, scopes, services | `Game.Core`, `Game.Definitions` | Game.Editor |
 | `Game.Editor` | Editor windows, drawers, importers, validators | `Game.Core`, `Game.Definitions`, `Game.Runtime` | — |
 | `Game.Tests.EditMode` | Unity Test Framework edit-mode tests | all | — |
 | `Game.Tests.PlayMode` | Unity Test Framework play-mode tests | all | — |
@@ -96,7 +96,7 @@ Tests/                          ← OUTSIDE Assets/ (Unity ignores it)
   Core.Tests/                   standalone Core.Tests.csproj (not an asmdef)
 ```
 
-The top level is **kinds of building block**, consistently: `Code/`, `Content/`, `Art/`, `Audio/`, `Scenes/`, `Prefabs/`, `Settings/`. Third-party code arrives as UPM packages under `Packages/` (outside `Assets/`); an Asset Store / `.unitypackage` drop goes to `ThirdParty/`, native plugins/DLLs to `Plugins/`.
+The top level is **kinds of building block**, consistently: `Code/`, `Content/`, `Art/`, `Audio/`, `Scenes/`, `Prefabs/`, `Settings/`. Third-party code arrives as UPM packages under `Packages/` (outside `Assets/`); an Asset Store / `.unitypackage` drop goes to `Assets/ThirdParty/<Name>/`, native plugins/DLLs to `Plugins/`. `Assets/Settings/` holds authored settings assets; `ProjectSettings/` (outside `Assets/`) is Unity's own config.
 
 > **Test placement rule:** EditMode/PlayMode are **asmdefs → under `Assets/Tests/`**; the standalone
 > `Core.Tests` **.csproj → outside `Assets/`** (no asmdef, so Unity must not import its `.cs`). See
@@ -107,11 +107,12 @@ The top level is **kinds of building block**, consistently: `Code/`, `Content/`,
 1. **Code with no Unity dependency** → `Code/Core/` — the content-model primitives in `Code/Core/ContentModel/`, domain logic in its own folder.
 2. **A `<Thing>Definition` ScriptableObject class** → `Code/Definitions/Types/`. Its authored instance (`.asset`) → top-level `Content/`.
 3. **A primitive that references a Unity type or another asset** (a `Sprite`, a `StatusDefinition`) → `Code/Definitions/Effects/`.
-4. **A MonoBehaviour, scope, service, or view** → `Code/Runtime/`.
-5. **Editor-only code** → `Code/Editor/`.
-6. **Authored content** → `Content/`.
-7. **Third-party:** UPM package → `Packages/` (outside `Assets/`); vendored source/assets → `ThirdParty/`; native plugins/DLLs → `Plugins/`.
-8. **Tests:** Unity Test Framework → `Assets/Tests/{EditMode,PlayMode}/`; headless `Game.Core` tests → `Tests/Core.Tests/` (outside `Assets/`).
+4. **A registry, catalog, or settings SO** (`ContentCatalog`, `DefinitionRegistry<T>`, `GameSettings`) → `Code/Definitions/Registries/` or `Code/Definitions/Config/`.
+5. **A MonoBehaviour, scope, service, or view** → `Code/Runtime/`.
+6. **Editor-only code** → `Code/Editor/`.
+7. **Authored content** → definition `.asset` files go in `Content/`; art, audio, scenes, prefabs, and settings assets go in their own top-level folders (`Art/ Audio/ Scenes/ Prefabs/ Settings/`).
+8. **Third-party:** UPM package → `Packages/` (outside `Assets/`); vendored source/assets → `Assets/ThirdParty/<Name>/`; native plugins/DLLs → `Plugins/`.
+9. **Tests:** Unity Test Framework → `Assets/Tests/{EditMode,PlayMode}/`; headless `Game.Core` tests → `Tests/Core.Tests/` (outside `Assets/`).
 
 ## Conventions
 
@@ -129,7 +130,7 @@ The top level is **kinds of building block**, consistently: `Code/`, `Content/`,
 |---|---|---|
 | Definition SO class | `<Thing>Definition` in `Code/Definitions/Types/` | `AbilityDefinition`, `NpcDefinition` |
 | Definition asset | `<thing>_<variant>` in `Content/<Type>/` | `Content/Abilities/ability_fireball.asset` |
-| Content-model code | `Code/Core/ContentModel/` | `IEffect`, `DamageEffect` |
+| Content-model code | `Code/Core/ContentModel/` | `IEffect`, `ContentModel/Effects/DamageEffect` |
 | Stable ID | lowercase, snake or kebab | `fireball`, `goblin_chief` |
 | Effect / condition type | `<Verb><Noun>Effect` | `DamageEffect`, `ApplyStatusEffect` |
 | Service | `<Thing>Service` | `AudioService`, `SaveService` |

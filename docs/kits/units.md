@@ -18,6 +18,8 @@ Units are **never MonoBehaviours**; the scene is a *view* of the registry, not t
 
 ## Architecture
 
+**Layers:** `Game.Core` + `Game.Definitions` + `Game.Runtime`.
+
 ### `Game.Core`
 
 ```csharp

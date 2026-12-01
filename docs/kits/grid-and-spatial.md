@@ -10,6 +10,8 @@ The core architecture has no notion of space. Grid math is engine-agnostic, so i
 
 ## Architecture
 
+**Layers:** `Game.Core` + `Game.Definitions` + `Game.Runtime`.
+
 ### `Game.Core` — the algebra (no Unity, no I/O)
 
 ```csharp

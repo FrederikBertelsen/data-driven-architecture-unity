@@ -44,7 +44,7 @@ Notes:
 
 The mechanism that delivers "a lot of variety" is `[SerializeReference]` lists of small, reusable primitives.
 
-Define a tiny interface in `Game.Core`:
+Define a tiny interface in `Code/Core/ContentModel/`:
 
 ```csharp
 public interface IEffect
@@ -181,10 +181,10 @@ stats.AddModifier(new StatModifier(
 
 The rule is mechanical:
 
-- **`Game.Core`** — primitives that use only engine-agnostic types (`int`, `string`, IDs). `DamageEffect` needs only an `int`, so it lives here and is unit-testable without Unity.
-- **`Game.Definitions`** — primitives that reference Unity types or other assets (a `Sprite`, a `StatusDefinition`, a prefab). `ApplyStatusEffect` references a `StatusDefinition` asset, so it lives here.
+- **`Game.Core`** — primitives that use only engine-agnostic types (`int`, `string`, IDs). `DamageEffect` needs only an `int`, so it lives in `Code/Core/ContentModel/Effects/` and is unit-testable without Unity.
+- **`Game.Definitions`** — primitives that reference Unity types or other assets (a `Sprite`, a `StatusDefinition`, a prefab). `ApplyStatusEffect` references a `StatusDefinition` asset, so it lives in `Code/Definitions/Effects/`.
 
-When unsure, put it in `Core` if it compiles there. Moving a primitive down to `Core` later is easy; pulling Unity out of `Definitions` is not.
+When unsure, put it in `Core/ContentModel/` if it compiles there. Moving a primitive down to `Core` later is easy; pulling Unity out of `Definitions` is not.
 
 ## Definition → instance
 
@@ -232,7 +232,7 @@ At runtime, IDs resolve through a **registry**:
 var ability = catalog.AbilitiesById.Get("fireball");   // by stable ID
 ```
 
-Never load content by path (`Resources.Load("Content/Abilities/fireball")`). See [content-loading.md](content-loading.md).
+Never load content by path (`Resources.Load("Abilities/fireball")`). See [content-loading.md](content-loading.md).
 
 ## Registries and the catalog
 
