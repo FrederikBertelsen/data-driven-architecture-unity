@@ -56,27 +56,30 @@ Edit → Project Settings:
 
 ## 4. Create the folder structure
 
-Create this layout under `Assets/`. The `_Project` prefix keeps your code separate from imported packages.
+Create this layout under `Assets/`:
 
 ```
 Assets/
-  _Project/
-    Core/                ← assembly: Game.Core   (no UnityEngine)
-    Data/                ← assembly: Game.Data
+  Code/
+    Core/                ← assembly: Game.Core          (no UnityEngine)
+      Common/  Stats/  ContentModel/  Abilities/  <Domain>/
+    Definitions/         ← assembly: Game.Definitions   (definition SOs + catalog)
+      Types/  Effects/  Registries/  Config/
     Runtime/             ← assembly: Game.Runtime
     Editor/              ← assembly: Game.Editor
-    Content/             ← content assets (SOs, ink, data). No code.
-  ThirdParty/            ← Tri-Inspector, Ink, etc.
-  Art/  Audio/  Scenes/  Settings/
+  Content/               ← authored .asset files (SOs, ink). No code.
+  Art/  Audio/  Scenes/  Prefabs/  Settings/
+  Plugins/               ← native plugins / DLLs (Unity special folder)
+  ThirdParty/            ← vendored source/assets from .unitypackage / Asset Store
   Tests/
     EditMode/            ← assembly: Game.Tests.EditMode   (must live under Assets/)
-    PlayMode/            ← assembly: Game.Tests.PlayMode   (must live under Assets/)
+    PlayMode/            ← assembly: Game.Tests.PlayMode
 
 Tests/                   ← OUTSIDE Assets/ (Unity ignores it — no asmdef, no import)
   Core.Tests/            ← standalone NUnit .csproj (no Unity)
 ```
 
-Code lives in `Core/`, `Data/`, `Runtime/`, `Editor/`. Content lives in `Content/`. Never mix them.
+The top level is **kinds of building block**, consistently — `Code/`, `Content/`, `Art/`, `Audio/`, `Scenes/`, `Prefabs/`, `Settings/` — not a mix of provenance and kind. Code lives in `Code/`, content in `Content/`; never mix them. `Code/` is deliberately not `Scripts/`: the unit of composition here is a plain class, most of which is never attached to a GameObject. UPM packages live under `Packages/` (outside `Assets/`); an Asset Store / `.unitypackage` import goes to `Assets/ThirdParty/<Name>/`, never into the project folders. See [architecture/assemblies-and-folders.md](architecture/assemblies-and-folders.md#where-does-this-file-go) for the placement ladder.
 
 > **Why `Core.Tests` is outside `Assets/`:** asmdefs (EditMode/PlayMode) must live under `Assets/`, but a
 > *standalone* `.csproj` must not — without an asmdef, its test `.cs` files would land in Unity's default
@@ -91,14 +94,14 @@ Right-click each code folder → **Create → Assembly Definition**. Name and co
 
 | Assembly | Folder | References | Must NOT reference |
 |---|---|---|---|
-| `Game.Core` | `Core/` | *(none — no Unity)* | UnityEngine, UnityEditor, Data, Runtime, Editor |
-| `Game.Data` | `Data/` | `Game.Core`, Tri-Inspector attributes | Runtime, Editor |
-| `Game.Runtime` | `Runtime/` | `Game.Core`, `Game.Data` | Editor |
-| `Game.Editor` | `Editor/` | `Game.Core`, `Game.Data`, `Game.Runtime` | — |
-| `Game.Tests.EditMode` | `Tests/EditMode/` | all | — |
-| `Game.Tests.PlayMode` | `Tests/PlayMode/` | all | — |
+| `Game.Core` | `Code/Core/` | *(none — no Unity)* | UnityEngine, UnityEditor, Definitions, Runtime, Editor |
+| `Game.Definitions` | `Code/Definitions/` | `Game.Core`, Tri-Inspector attributes | Runtime, Editor |
+| `Game.Runtime` | `Code/Runtime/` | `Game.Core`, `Game.Definitions` | Editor |
+| `Game.Editor` | `Code/Editor/` | `Game.Core`, `Game.Definitions`, `Game.Runtime` | — |
+| `Game.Tests.EditMode` | `Assets/Tests/EditMode/` | all | — |
+| `Game.Tests.PlayMode` | `Assets/Tests/PlayMode/` | all | — |
 
-`Tests/Core.Tests/` is **not** an asmdef — it is a standalone `.csproj` at the **repo root, outside `Assets/`** (step 11). Also add third-party assemblies to the relevant references: Tri-Inspector **attributes** to `Game.Data` (definitions use `[Required]`), Tri-Inspector's editor assemblies to `Game.Editor`, and Ink to `Game.Runtime`.
+`Tests/Core.Tests/` is **not** an asmdef — it is a standalone `.csproj` at the **repo root, outside `Assets/`** (step 11). Also add third-party assemblies to the relevant references: Tri-Inspector **attributes** to `Game.Definitions` (definitions use `[Required]`), Tri-Inspector's editor assemblies to `Game.Editor`, and Ink to `Game.Runtime`.
 
 > **Notes that will bite otherwise:** (1) `Game.Core` is compiled by **Unity's** C# 9 compiler — keep it C# 9-compatible (no file-scoped namespaces, `record struct`, collection expressions, `global using`) and avoid BCL types missing from netstandard2.1 (`PriorityQueue<,>`, `System.Text.Json`). See [tooling/unity-and-dotnet.md](tooling/unity-and-dotnet.md). (2) Reference **precompiled** assemblies (e.g. `Newtonsoft.Json`) by name in an asmdef; if `Game.Core` needs one, it becomes a Core dependency.
 
@@ -156,7 +159,7 @@ Commit `.meta` files **always**. They hold the GUIDs every reference depends on.
 
 ## 7. Create the runtime skeleton
 
-Create these in `Runtime/`. Together they compile into a consistent bootstrap.
+Create these in `Code/Runtime/`. Together they compile into a consistent bootstrap.
 
 **`Bootstrap/RootScope.cs`** — global services, created once:
 ```csharp
@@ -274,9 +277,9 @@ The full type set is collected in [appendix/core-types.md](appendix/core-types.m
 
 ## 8. Create the content pipeline
 
-1. Create `Data/Registries/ContentCatalog.cs` — a ScriptableObject holding lists of definitions (one list per content type), plus a `DefinitionRegistry<T>` per type. See [architecture/content-loading.md](architecture/content-loading.md).
+1. Create `Code/Definitions/Registries/ContentCatalog.cs` — a ScriptableObject holding lists of definitions (one list per content type), plus a `DefinitionRegistry<T>` per type. See [architecture/content-loading.md](architecture/content-loading.md).
 2. Create the `ContentCatalog` **asset** in `Content/` and assign it to `GameBootstrap`'s `_catalog` field in the bootstrap scene.
-3. Create `Editor/ContentSync.cs` — an `AssetPostprocessor` that rebuilds the catalog whenever a definition asset is added, moved, or deleted. This removes all manual reference maintenance.
+3. Create `Code/Editor/ContentSync.cs` — an `AssetPostprocessor` that rebuilds the catalog whenever a definition asset is added, moved, or deleted. This removes all manual reference maintenance.
 4. Create the `Content/` subfolders for each content type (e.g. `Content/Abilities/`).
 
 ---
@@ -287,7 +290,7 @@ Do not build the whole game's content model up front. Build **one** content type
 
 Pick a genre-agnostic type (e.g. an **Ability**). For it:
 
-1. **A definition SO** in `Data/Definitions/`:
+1. **A definition SO** in `Code/Definitions/Types/`:
    ```csharp
    [CreateAssetMenu(menuName = "Game/Ability")]
    public sealed class AbilityDefinition : ScriptableObject, IDefinition
@@ -298,9 +301,9 @@ Pick a genre-agnostic type (e.g. an **Ability**). For it:
        [SerializeReference] public List<IEffect> Effects = new();
    }
    ```
-2. **An effect primitive** — `IEffect` and `IEffectContext` in `Core/Effects/`, plus one concrete effect (`DamageEffect` in `Core/` because it needs no Unity types).
-3. **A property drawer** in `Editor/Drawers/` so effects edit inline.
-4. **A runtime instance** in `Runtime/` (plain C#) that holds cooldown state.
+2. **An effect primitive** — `IEffect` and `IEffectContext` in `Code/Core/ContentModel/`, plus one concrete effect (`DamageEffect` in `Code/Core/ContentModel/Effects/` because it needs no Unity types).
+3. **A property drawer** in `Code/Editor/Drawers/` so effects edit inline.
+4. **A runtime instance** in `Code/Runtime/` (plain C#) that holds cooldown state.
 5. **An editor window** ("Ability Studio") listing all abilities — a UI Toolkit `EditorWindow` with Tri-Inspector drawers. See [tooling/editor-tooling.md](tooling/editor-tooling.md).
 6. **A catalog list + registry** so the ability is discoverable by ID at runtime.
 
@@ -324,7 +327,7 @@ See [tooling/validation.md](tooling/validation.md).
 ## 11. Add testing
 
 1. Create `Tests/Core.Tests/Core.Tests.csproj` — a standalone NUnit project that compiles the `Game.Core` sources via a wildcard and runs **without Unity**. See [tooling/testing.md](tooling/testing.md) for the exact `.csproj` and the `.gitignore` caveat.
-2. Add Unity Test Framework tests in `Tests/EditMode/` and `Tests/PlayMode/` for anything touching the engine.
+2. Add Unity Test Framework tests in `Assets/Tests/EditMode/` and `Assets/Tests/PlayMode/` for anything touching the engine.
 
 Do not write a custom test runner.
 

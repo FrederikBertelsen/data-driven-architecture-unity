@@ -6,16 +6,16 @@ The assembly definitions are the architecture. They define the layers, and the c
 
 | Assembly | Contains | References | Must NOT reference |
 |---|---|---|---|
-| `Game.Core` | Domain/simulation logic, pure C# | *(nothing Unity)* | UnityEngine, UnityEditor, Data, Runtime, Editor |
-| `Game.Data` | ScriptableObject definitions, `[SerializeReference]` effect types | `Game.Core`, Tri-Inspector attributes | Runtime, Editor |
-| `Game.Runtime` | MonoBehaviours, views, scopes, services | `Game.Core`, `Game.Data` | Editor |
-| `Game.Editor` | Editor windows, drawers, importers, validators | `Game.Core`, `Game.Data`, `Game.Runtime` | — |
+| `Game.Core` | Domain/simulation logic, pure C# | *(nothing Unity)* | UnityEngine, UnityEditor, Definitions, Runtime, Editor |
+| `Game.Definitions` | ScriptableObject definitions, `[SerializeReference]` effect types | `Game.Core`, Tri-Inspector attributes | Runtime, Editor |
+| `Game.Runtime` | MonoBehaviours, views, scopes, services | `Game.Core`, `Game.Definitions` | Editor |
+| `Game.Editor` | Editor windows, drawers, importers, validators | `Game.Core`, `Game.Definitions`, `Game.Runtime` | — |
 | `Game.Tests.EditMode` | Unity Test Framework edit-mode tests | all | — |
 | `Game.Tests.PlayMode` | Unity Test Framework play-mode tests | all | — |
 
 Set **Auto Referenced = false** on all of them so every reference is explicit.
 
-> **Why `Game.Data` references Tri-Inspector:** definitions use attributes such as `[Required]` and `[ValidateInput]`. Tri-Inspector ships its **attributes in a runtime assembly** (`Runtime/`), separate from its editor drawers, so referencing it from `Game.Data` is safe and pulls no editor code into a build.
+> **Why `Game.Definitions` references Tri-Inspector:** definitions use attributes such as `[Required]` and `[ValidateInput]`. Tri-Inspector ships its **attributes in a runtime assembly** (`Runtime/`), separate from its editor drawers, so referencing it from `Game.Definitions` is safe and pulls no editor code into a build.
 
 > **Not an asmdef:** `Tests/Core.Tests/` is a standalone NUnit `.csproj` (not a Unity assembly) that compiles the `Game.Core` sources directly so it can run without Unity. See [testing.md](../tooling/testing.md).
 
@@ -30,11 +30,11 @@ Because it has no Unity dependency:
 - It can be reused by a headless benchmark/simulation harness.
 - It cannot accidentally depend on the editor.
 
-Only put something in `Game.Core` if it is genuinely engine-agnostic. When in doubt, put it in `Game.Data` or `Game.Runtime` and move it down later.
+Only put something in `Game.Core` if it is genuinely engine-agnostic. When in doubt, put it in `Game.Definitions` or `Game.Runtime` and move it down later. See [Where does this file go?](#where-does-this-file-go).
 
-### `Game.Data` — definitions
+### `Game.Definitions` — definitions
 
-ScriptableObject definitions and the polymorphic primitives that reference assets (`[SerializeReference]` types). Engine-agnostic primitives (e.g. `DamageEffect`) live in `Game.Core`; primitives that reference Unity assets (a `Sprite`, another definition — e.g. `ApplyStatusEffect`) live here. This layer *uses* `Game.Core` types but adds Unity serialization.
+ScriptableObject definitions and the polymorphic primitives that reference assets (`[SerializeReference]` types). Definition classes live in `Code/Definitions/Types/`; asset-referencing primitives (a `Sprite`, another definition — e.g. `ApplyStatusEffect`) in `Code/Definitions/Effects/`. Engine-agnostic primitives (e.g. `DamageEffect`) live in `Game.Core` instead. This layer *uses* `Game.Core` types but adds Unity serialization.
 
 Definitions are **immutable at runtime**. They describe *what something is*, never *what is happening*.
 
@@ -52,67 +52,84 @@ Content studio windows, property drawers, importers, validators, build gates. Ed
 
 ```
 Assets/
-  _Project/
-    Core/                     Game.Core.asmdef
-      Common/                 math, IDs, result types
-      Stats/                  stat blocks, modifiers
-      Effects/                IEffect, engine-agnostic effects (DamageEffect), resolvers
-      Abilities/              ability runtime logic
-      <Domain>/               other pure-logic domains
+  Code/                         C# only
+    Core/                       Game.Core.asmdef
+      Common/                   math, IDs, result types
+      Stats/                    stat blocks, modifiers
+      ContentModel/             the engine-agnostic content-model code
+        IEffect.cs … IDefinition.cs
+        Effects/  Conditions/  Targeting/  Triggers/   built-ins
+      Abilities/                ability runtime logic
+      <Domain>/                 other pure-logic domains
 
-    Data/                     Game.Data.asmdef
-      Definitions/            <Thing>Definition SOs
-      Effects/                asset-referencing primitives (ApplyStatusEffect)
-      Registries/             ContentCatalog, DefinitionRegistry
-      Config/                 GameSettings, tuning
+    Definitions/                Game.Definitions.asmdef
+      Types/                    <Thing>Definition SOs
+      Effects/                  asset-referencing primitives (ApplyStatusEffect)
+      Registries/               ContentCatalog, DefinitionRegistry
+      Config/                   GameSettings, tuning
 
-    Runtime/                  Game.Runtime.asmdef
-      Bootstrap/              RootScope, ScopeStack, GameBootstrap
-      Scopes/                 IScope + one class per scope
-      Actors/                 NPCs, interactables, player
-      <Feature>/              feature-first: Battle/, Overworld/, Dialog/
+    Runtime/                    Game.Runtime.asmdef
+      Bootstrap/                RootScope, ScopeStack, GameBootstrap
+      Scopes/                   IScope + one class per scope
+      Actors/                   NPCs, interactables, player
+      <Feature>/                feature-first: Battle/, Overworld/, Dialog/
       UI/
-      Services/               non-MonoBehaviour services (audio, save, ...)
+      Services/                 non-MonoBehaviour services (audio, save, ...)
 
-    Editor/                   Game.Editor.asmdef
-      Windows/                content studio windows
-      Drawers/                property drawers
-      Importers/              .ink and data importers
-      Validation/             validators, build gate
+    Editor/                     Game.Editor.asmdef
+      Windows/                  content studio windows
+      Drawers/                  property drawers
+      Importers/                .ink and data importers
+      Validation/               validators, build gate
 
-    Content/                  ← assets only, no code
-      Abilities/  Npcs/  Items/  Dialog/  ...
+  Content/                      authored `.asset` files only (Abilities/ Units/ Parts/ …)
+  Art/  Audio/  Scenes/  Prefabs/  Settings/
 
-  ThirdParty/                 Tri-Inspector, Ink, ...
-  Art/  Audio/  Scenes/  Settings/
+  Plugins/                      native plugins / DLLs (Unity special folder)
+  ThirdParty/                   vendored source/assets (.unitypackage, Asset Store)
 
-  Tests/                      ← under Assets/ (EditMode/PlayMode asmdefs)
-    EditMode/                 Game.Tests.EditMode.asmdef
-    PlayMode/                 Game.Tests.PlayMode.asmdef
+  Tests/                        ← under Assets/ (EditMode/PlayMode asmdefs)
+    EditMode/                   Game.Tests.EditMode.asmdef
+    PlayMode/                   Game.Tests.PlayMode.asmdef
 
-Tests/                        ← OUTSIDE Assets/ (Unity ignores it)
-  Core.Tests/                 standalone Core.Tests.csproj (not an asmdef)
+Tests/                          ← OUTSIDE Assets/ (Unity ignores it)
+  Core.Tests/                   standalone Core.Tests.csproj (not an asmdef)
 ```
 
-> **Test placement rule:** EditMode/PlayMode are **asmdefs → under `Assets/`**; the standalone
+The top level is **kinds of building block**, consistently: `Code/`, `Content/`, `Art/`, `Audio/`, `Scenes/`, `Prefabs/`, `Settings/`. Third-party code arrives as UPM packages under `Packages/` (outside `Assets/`); an Asset Store / `.unitypackage` drop goes to `ThirdParty/`, native plugins/DLLs to `Plugins/`.
+
+> **Test placement rule:** EditMode/PlayMode are **asmdefs → under `Assets/Tests/`**; the standalone
 > `Core.Tests` **.csproj → outside `Assets/`** (no asmdef, so Unity must not import its `.cs`). See
 > [tooling/unity-and-dotnet.md](../tooling/unity-and-dotnet.md).
+
+## Where does this file go?
+
+1. **Code with no Unity dependency** → `Code/Core/` — the content-model primitives in `Code/Core/ContentModel/`, domain logic in its own folder.
+2. **A `<Thing>Definition` ScriptableObject class** → `Code/Definitions/Types/`. Its authored instance (`.asset`) → top-level `Content/`.
+3. **A primitive that references a Unity type or another asset** (a `Sprite`, a `StatusDefinition`) → `Code/Definitions/Effects/`.
+4. **A MonoBehaviour, scope, service, or view** → `Code/Runtime/`.
+5. **Editor-only code** → `Code/Editor/`.
+6. **Authored content** → `Content/`.
+7. **Third-party:** UPM package → `Packages/` (outside `Assets/`); vendored source/assets → `ThirdParty/`; native plugins/DLLs → `Plugins/`.
+8. **Tests:** Unity Test Framework → `Assets/Tests/{EditMode,PlayMode}/`; headless `Game.Core` tests → `Tests/Core.Tests/` (outside `Assets/`).
 
 ## Conventions
 
 - **One folder per assembly**; the `.asmdef` sits at its root.
-- **Code and content are separate.** `.cs` files live in the code folders; `.asset`, `.ink`, and data files live in `Content/`. Never mix them.
-- **`Runtime/` is feature-first** (`Battle/`, `Overworld/`, `Dialog/`) so folders mirror the scopes and features. **`Core/` is domain-first** (`Stats/`, `Effects/`).
-- **`Editor/` mirrors `Runtime/`** names where useful (`Editor/Windows/BattleWindow.cs`).
-- **`_Project/` prefix** keeps your code out of third-party import rules and validation.
+- **Code and content are separate.** `.cs` files live under `Code/`; `.asset`, `.ink`, and data files live in `Content/`. Never mix them.
+- **`Code/Core/ContentModel/` is code; `Content/` is assets.** The engine-agnostic half of the content model lives in `Code/Core/ContentModel/`; the authored half is the definition classes in `Code/Definitions/` plus the `.asset` files in `Content/`.
+- **`Code/`, not `Scripts/`.** The unit of composition is a plain class, most of which is never attached to a GameObject; `Scripts/` implies the opposite.
+- **`Runtime/` is feature-first** (`Battle/`, `Overworld/`, `Dialog/`) so folders mirror the scopes and features. **`Core/` is domain-first** (`Stats/`, `ContentModel/`).
+- **`Editor/` mirrors `Runtime/`** names where useful (`Code/Editor/Windows/BattleWindow.cs`).
 - **Language level:** code under `Assets/` is compiled by Unity (**C# 9**, netstandard2.1). Keep `Game.Core` C# 9-compatible — no file-scoped namespaces, `record struct`, collection expressions, or `global using`, and no BCL types missing from the profile. See [tooling/unity-and-dotnet.md](../tooling/unity-and-dotnet.md).
 
 ## Naming
 
 | Thing | Convention | Example |
 |---|---|---|
-| Definition SO | `<Thing>Definition` | `AbilityDefinition`, `NpcDefinition` |
-| Definition asset | `<thing>_<variant>` | `ability_fireball.asset` |
+| Definition SO class | `<Thing>Definition` in `Code/Definitions/Types/` | `AbilityDefinition`, `NpcDefinition` |
+| Definition asset | `<thing>_<variant>` in `Content/<Type>/` | `Content/Abilities/ability_fireball.asset` |
+| Content-model code | `Code/Core/ContentModel/` | `IEffect`, `DamageEffect` |
 | Stable ID | lowercase, snake or kebab | `fireball`, `goblin_chief` |
 | Effect / condition type | `<Verb><Noun>Effect` | `DamageEffect`, `ApplyStatusEffect` |
 | Service | `<Thing>Service` | `AudioService`, `SaveService` |

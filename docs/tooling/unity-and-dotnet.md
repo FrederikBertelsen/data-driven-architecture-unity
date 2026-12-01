@@ -55,8 +55,10 @@ non-`Assets` folders — which is exactly what you want: the test `.cs` files st
 ```
 <project root>/
   Assets/                    ← Unity; all asmdefs live here
-    _Project/{Core,Data,Runtime,Editor,Content}
-    Tests/{EditMode,PlayMode}   ← Unity Test Framework asmdefs (EditMode/PlayMode)
+    Code/{Core,Definitions,Runtime,Editor}
+    Content/  Art/  Audio/  Scenes/  Prefabs/  Settings/
+    Plugins/  ThirdParty/
+    Tests/{EditMode,PlayMode}   ← Unity Test Framework asmdefs
   Packages/                  ← Unity
   ProjectSettings/           ← Unity
   Tests/Core.Tests/          ← standalone NUnit/xUnit project — OUTSIDE Assets (no asmdef)
@@ -68,11 +70,11 @@ no fork:
 ```xml
 <!-- Tests/Core.Tests/Core.Tests.csproj -->
 <ItemGroup>
-  <Compile Include="../../Assets/_Project/Core/**/*.cs" />
+  <Compile Include="../../Assets/Code/Core/**/*.cs" />
 </ItemGroup>
 ```
 
-(`../../` from `Tests/Core.Tests/` lands on the project root; `Assets/_Project/Core` follows.)
+(`../../` from `Tests/Core.Tests/` lands on the project root; `Assets/Code/Core` follows.)
 
 ### `.gitignore` gotchas
 

@@ -29,7 +29,7 @@ Because `Game.Core` has no Unity reference (see [assemblies-and-folders.md](../a
 
   <ItemGroup>
     <!-- Compile the same source files the Game.Core asmdef compiles. -->
-    <Compile Include="../../Assets/_Project/Core/**/*.cs" />
+    <Compile Include="../../Assets/Code/Core/**/*.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -74,7 +74,7 @@ public sealed class DamageTests
 }
 ```
 
-Only references `Game.Core` types. `DamageEffect` lives in `Game.Core` because it needs no Unity types (see [content-model.md](../architecture/content-model.md#core-vs-data-placement-for-primitives)).
+Only references `Game.Core` types. `DamageEffect` lives in `Game.Core` because it needs no Unity types (see [content-model.md](../architecture/content-model.md#core-vs-definitions-placement-for-primitives)).
 
 > The `.csproj` above pins NUnit 4, which uses the **constraint model** (`Assert.That(x, Is.EqualTo(y))`). The classic `Assert.AreEqual` moved to `ClassicAssert` in NUnit 4 — use `Assert.That`.
 

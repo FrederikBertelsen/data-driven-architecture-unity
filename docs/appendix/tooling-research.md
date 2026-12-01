@@ -4,6 +4,8 @@
 >
 > **How it relates to the main docs.** The rest of `docs/` is *opinionated* — it makes specific choices. This appendix is the *landscape* behind those choices: the alternatives, the tools, and the sources, so you can revisit a decision with full context. Where the appendix surveys several options and the main docs pick one, the main docs win by default.
 >
+> **Folder examples are the survey's.** Some snippets below use ecosystem conventions (`Assets/Scripts/`, `Assets/_Project/`, `Data/`); the architecture's own layout is [assemblies-and-folders.md](../architecture/assemblies-and-folders.md) and wins where they differ.
+>
 > **Scope.** How a team lets designers author large amounts of varied content (items, enemies, abilities, dialogue, levels) with minimal or zero new C# per piece — and the tooling, conventions, ID schemes, validation, migration and editor UX that make that scale.
 >
 > **Date.** 2026-11-28. Unity versions referenced range from 2020.3 LTS to Unity 6.x (6000.x). Verify API names against your target version.
