@@ -66,6 +66,7 @@ A stat computed from others (max HP from constitution). Model as a small depende
 - **Statuses** add a modifier whose `Source` is the status instance → expiring the status removes it.
 - **Equipment** ([containers.md](containers.md)) adds a modifier with `Source = the item`; unequipping removes it.
 - **Units** ([units.md](units.md)) own a `StatBlock`.
+- **Save** — a unit's `StatBlock` (base values + modifiers) is part of the unit and saves with it (key `"units"`).
 
 One removal path for everything: `RemoveBySource`.
 

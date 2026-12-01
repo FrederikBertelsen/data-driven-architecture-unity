@@ -42,7 +42,7 @@ public sealed class InventoryService : ISaveable
 
 Why a DTO instead of serializing the service directly: the save format becomes explicit and versionable, independent of internal fields.
 
-Kit state registers the same way. Each owner saves its own section with a bare lowercase key — flags `"flags"`, containers `"inventory"`, objectives `"objectives"`, resources `"resources"`, units/occupancy `"units"`/`"occupancy"`, progression `"progression"`/`"progression-run"`, world events `"world-events"`, and Ink `"dialog"`.
+Kit state registers the same way. Each owner saves its own section with a bare lowercase key — flags `"flags"`, containers `"inventory"`, objectives `"objectives"`, resources `"resources"`, units/occupancy `"units"`/`"occupancy"`, RNG `"rng"`, spawners `"spawners"`, generation `"generation"`, progression `"progression"`/`"progression-run"`, world events `"world-events"`, and Ink `"dialog"`.
 
 ## SaveService and registration
 
@@ -133,6 +133,10 @@ Rules:
     "occupancy": { "Cells": [ ... ] },
     "progression": { "Unlocked": [ ... ] },
     "world-events": { "Done": [ ... ] },
+    "rng": { "Seed": 12345, "Streams": [ ... ] },
+    "spawners": { "Waves": [ ... ] },
+    "generation": { "Seed": 12345 },
+    "progression-run": { "Unlocked": [ ... ] },
     "dialog": { "StoryState": "..." }
   }
 }

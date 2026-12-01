@@ -4,7 +4,7 @@ The canonical signatures of the shared building-block types. Other pages restate
 
 Use these as the reference when implementing any page.
 
-> **Notation.** Method bodies are elided as `{ /* ... */ }` or `=> default;`. Types that appear only in examples and are not part of this architecture (`MainMenuScope`, `BattleService`, `BattleGrid`, `Item`, `ContentCatalogBuilder`, `ContentValidator`, `TestTarget`, `TestContext`, …) are illustrative — create them as your game needs. Third-party types (`InkFile`, `Story`, `InputAction`, `AssetReferenceGameObject`) come from their packages.
+> **Notation.** Method bodies are elided as `{ /* ... */ }` or `=> default;`. Types that appear only in examples and are not part of this architecture (`MainMenuScope`, `BattleService`, `BattleGrid`, `Item`, `MapState`, `ContentCatalogBuilder`, `ContentValidator`, `TestTarget`, `TestContext`, …) are illustrative — create them as your game needs. Third-party types (`InkFile`, `Story`, `InputAction`, `AssetReferenceGameObject`) come from their packages.
 
 ## Composition
 

@@ -46,7 +46,7 @@ public enum RngChannel { Combat, Loot, MapGen, Encounters, AI }   // sim streams
 ## Composition
 
 - **Generation** ([generation.md](generation.md)), **loot rolls**, **encounter selection**, **AI tie-breaks**, **crit/resist rolls** — each pulls from its named stream.
-- **Save** stores the master seed + every stream's `RngState`.
+- **Save** stores the master seed + every stream's `RngState` as an `ISaveable` section (key `"rng"`).
 
 ## Determinism hazards (the checklist)
 

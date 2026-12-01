@@ -65,7 +65,7 @@ public readonly struct BiomeId { public readonly string Value; public BiomeId(st
 - **Output** is a grid ([grid-and-spatial.md](grid-and-spatial.md)) + spawn placements ([spawners-and-waves.md](spawners-and-waves.md)).
 - **RNG** comes from the dedicated `MapGen` stream ([random.md](random.md)).
 - **Prefabs/tiles** resolve through the content catalog ([content-loading.md](../architecture/content-loading.md)).
-- **Save** stores the seed (+ optionally the result) — regeneration from seed reproduces the run.
+- **Save** stores the seed (+ optionally the result) as an `ISaveable` section (key `"generation"`) — regeneration from seed reproduces the run.
 
 ## Determinism
 

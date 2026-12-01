@@ -60,7 +60,7 @@ public sealed class Spawner { public void Tick(SpawnContext ctx); }   // called 
 - **What** rolls a weighted table ([generation.md](generation.md)) with the RNG stream ([random.md](random.md)).
 - **When** is driven by turn/phase ([turn-and-phase.md](turn-and-phase.md)) or the tick loop.
 - **Instantiates** units via the registry ([units.md](units.md)); "wave cleared" fires to objectives ([objectives.md](objectives.md)).
-- **Save** — mid-run `WaveState` (round, remaining entries) saves as an `ISaveable` section. See [systems/save.md](../systems/save.md).
+- **Save** — mid-run `WaveState` (round, remaining entries) saves as an `ISaveable` section (key `"spawners"`). See [systems/save.md](../systems/save.md).
 
 **Two flavours, same machinery:** authored waves (TD) and procedural encounters (roguelike) are both "spawn *n* of *X* at *Y* when *Z*."
 
