@@ -34,7 +34,10 @@ A marker interface for anything an effect can act on. Concrete targets implement
 A marker type naming *what activates* a definition — an ability trigger (`OnCast`, `OnHit`) or a world-interaction trigger (`OnInteract`, `OnEnter`, `OnExit`, `OnTouch`, `EveryStep`). Systems dispatch by concrete type.
 
 **`FlagStore`**
-The shared named state (flags + counters) read and written by objectives, progression, dialog, and world-interaction. Saves as one `"flags"` section; canonical in [appendix/core-types.md](appendix/core-types.md#flagstore-shared-named-state).
+The shared named state (flags + counters) read and written by objectives, progression, dialog, and world-interaction. Saves as one `"flags"` section; canonical in [appendix/core-types.md](appendix/core-types.md#flagstore-shared-named-state). Ink's own `story.state` is separate, saved under `"dialog"`.
+
+**`MapState`**
+The map/encounter scope service that owns per-map state — the `UnitRegistry` and its `OccupancyGrid` — and saves it under `"units"` and `"occupancy"`. See [units.md](kits/units.md) and [grid-and-spatial.md](kits/grid-and-spatial.md).
 
 **Stable ID**
 A unique, human-readable string identifying a content item (`fireball`, `goblin_chief`). Used instead of GUIDs or paths. Locked once content references it.

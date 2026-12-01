@@ -60,7 +60,7 @@ A definition can declare `RequiresNode`; the selection/catalog queries `Progress
 
 - **Requirements** = conditions + resources + flags (nothing new).
 - **Grants** touch the catalog (make a unit/ability/item available), stats, flags, resources.
-- **Meta save** stores unlocked nodes as an `ISaveable` section (key `"progression"`), separate from the run save; in-run unlocks save with the run (key `"progression.run"`); flags live in the shared `"flags"` section.
+- **Meta save** stores unlocked nodes as an `ISaveable` section (key `"progression"`), separate from the run save; in-run unlocks save with the run (key `"progression-run"`); flags live in the shared `"flags"` section.
 - **Objectives** ([objectives.md](objectives.md)) can be a requirement ("complete mission 3 → unlock").
 
 ## Not

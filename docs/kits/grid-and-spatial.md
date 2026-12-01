@@ -122,7 +122,7 @@ Keep an **optional build/CI bake** (Tilemap → `MapDefinition`) **only for head
 - **Effects** act on space through a spatial context extension (`ISpatialContext : IEffectContext`) adding `MoveTo(coord)` and `Knockback(dir, n)`; the base `ctx.Push` stays in [appendix/core-types.md](../appendix/core-types.md).
 - **Pathfinding** is a pure query; movement is a system that consumes a path and advances a unit (see [turn-and-phase.md](turn-and-phase.md)).
 - **Units** ([units.md](units.md)) occupy the grid; the occupancy layer is the bridge.
-- **Save** serializes the `OccupancyGrid` + terrain diffs as an `ISaveable` section (key `"occupancy"`), owned by the map scope's `MapState` service alongside `"units"` — not the whole map (the map is content).
+- **Save** serializes the `OccupancyGrid` + terrain diffs as an `ISaveable` section (key `"occupancy"`), owned by the map/encounter scope's `MapState` service alongside `"units"` — not the whole map (the map is content).
 
 ## Determinism
 

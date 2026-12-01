@@ -91,8 +91,9 @@ Pipeline:
 Bind game functions with typed signatures (not raw string arrays):
 
 ```csharp
-_story.BindExternalFunction("GiveItem", (string itemId) => inventory.Give(itemId));
-_story.BindExternalFunction("HasItem", (string itemId) => inventory.Has(itemId));
+// The adapter maps Ink's string ids to the typed Container API.
+_story.BindExternalFunction("GiveItem", (string itemId) => inventory.Add(new ItemId(itemId), 1));
+_story.BindExternalFunction("HasItem",  (string itemId) => inventory.Has(new ItemId(itemId), 1));
 ```
 
 Expose game state to Ink via `story.variablesState`, and observe Ink variables to sync back. Keep the mapping explicit; do not reflect over game state.

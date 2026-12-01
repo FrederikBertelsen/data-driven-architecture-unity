@@ -251,7 +251,7 @@ This replaces the earlier `IModifier`/`IStatBlock` placeholder. See [kits/stats-
 
 > **Identity wrappers** all follow one shape — `public readonly struct X { public readonly T Value; public X(T value) => Value = value; }` — for `StatId`, `StatusId`, `StatusTag`, `UnitId`, `ItemId`, `StackId`, `ResourceId`, `NodeId`, `ObjectiveId`, `GroupId`, `FactionId`, `TerrainId`, `BiomeId`, `UnitDefinitionRef`, `WorldEventRef`. Each kit page may show the fields only; the constructor is canonical.
 
-## State
+## Shared state
 
 ### `FlagStore` (shared named state)
 ```csharp

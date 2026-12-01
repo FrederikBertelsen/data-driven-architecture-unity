@@ -42,7 +42,7 @@ public sealed class InventoryService : ISaveable
 
 Why a DTO instead of serializing the service directly: the save format becomes explicit and versionable, independent of internal fields.
 
-Kit state registers the same way. `WorldEventState` (the [world-interaction kit](../kits/world-interaction.md)) owns `Once`/page state under the `"world-events"` key; flags, containers, objectives, and Ink each save their own section.
+Kit state registers the same way. Each owner saves its own section with a bare lowercase key — flags `"flags"`, containers `"inventory"`, objectives `"objectives"`, resources `"resources"`, units/occupancy `"units"`/`"occupancy"`, progression `"progression"`/`"progression-run"`, world events `"world-events"`, and Ink `"dialog"`.
 
 ## SaveService and registration
 
@@ -127,7 +127,12 @@ Rules:
   "Sections": {
     "inventory": { "Items": [ ... ] },
     "flags": { "doorOpened": true, "goldBanked": 340 },
+    "objectives": { "Progress": { ... } },
+    "resources": { "gold": 340 },
+    "units": { "Units": [ ... ] },
+    "occupancy": { "Cells": [ ... ] },
     "progression": { "Unlocked": [ ... ] },
+    "world-events": { "Done": [ ... ] },
     "dialog": { "StoryState": "..." }
   }
 }
